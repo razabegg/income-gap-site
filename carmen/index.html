@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retire Rich Income Gap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm money tool for people 50 to 75, large type, plain words
+   IDEA Carmen Hornberger's Retire Rich workshop worksheet, made live
+   PICTURE savings balance by age, drawn large, with the year money runs short marked, plus one income bar
+   COLOUR white ground, bright royal blue brand band, green for savings, blue for Social Security, coral red for the gap, orange buttons
+   TYPE Montserrat (close to the workshop's geometric lettering)
+   LAYOUT black brand band; laptop: inputs left, live result right (sticky); phone: title, result, inputs */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0f1424);--card:light-dark(#f3f7ff,#182038);--ink:light-dark(#14182b,#f2f5ff);--mute:light-dark(#4f5873,#aab3cc);--rule:light-dark(#d5def2,#2d3858);--teal:light-dark(#10a35a,#3fd68a);--blue:light-dark(#1f63e0,#6ea0ff);--gap:light-dark(#e23d4b,#ff6b77);--field:light-dark(#ffffff,#0b1020);--brand:#1f4fd8;--cta:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);font-size:18px}
+header{background:var(--brand);color:#fff}
+header .lede,header .by{color:#dce6ff}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.brand svg{width:46px;height:56px;flex:none}
+.brand b{display:block;font-size:22px;font-weight:500;letter-spacing:.06em;line-height:1.1}
+.brand b strong{font-weight:800}
+.brand span{display:block;font-size:14px;color:#dce6ff}
+.by{font-size:15px;color:var(--mute);margin-top:6px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.res{position:sticky;top:12px}
+fieldset{border:0;border-top:1px solid var(--rule);margin:0;padding:14px 0 6px}
+legend{font-weight:800;font-size:19px;padding:0 0 4px;color:var(--blue)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px 14px;margin-bottom:8px}
+label{display:block;font-size:15px;font-weight:500}
+.in{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--rule);border-radius:8px;margin-top:4px;min-height:46px}
+.in:focus-within{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:1px}
+.in span{padding:0 0 0 10px;color:var(--mute);white-space:nowrap}
+.in span.u{padding:0 10px 0 0}
+input,select{font:inherit;font-size:17px;color:var(--ink);background:transparent;border:0;width:100%;padding:10px;outline:0;font-variant-numeric:tabular-nums}
+.hint{font-size:14px;color:var(--mute);margin:2px 0 8px}
+details{border-top:1px solid var(--rule);padding:12px 0}
+summary{cursor:pointer;font-weight:800;font-size:19px;min-height:32px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button,.cta{font:inherit;font-size:16px;font-weight:600;border-radius:8px;min-height:46px;padding:10px 18px;cursor:pointer;border:1.5px solid var(--ink);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+button:focus-visible,.cta:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.cta{background:var(--cta);border-color:var(--cta);color:#fff}
+.cta:hover{filter:brightness(1.08)}
+.hb{background:#fff;border-color:#fff;color:#1f4fd8}
+.panel{background:var(--card);border:1px solid var(--rule);border-top:6px solid var(--brand);border-radius:12px;padding:clamp(16px,2.4vw,26px)}
+.finding{font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15;margin:0 0 14px;text-wrap:balance}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:12px}
+.fg b{display:block;font-size:clamp(26px,3vw,36px);line-height:1.05;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fg small{display:block;font-size:14px;color:var(--mute);line-height:1.3}
+.gapc{color:var(--gap)}.tealc{color:var(--teal)}.bluec{color:var(--blue)}
+.fig{position:relative;min-height:260px;margin:4px 0 6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px Montserrat,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.stackbar{display:flex;height:40px;border-radius:6px;overflow:hidden;background:var(--rule);margin:6px 0}
+.stackbar div{height:100%;transition:width .4s}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--rule);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{white-space:normal}
+th{font-size:14px;color:var(--mute);font-weight:600}
+tr.on td{font-weight:800}
+.note{font-size:14px;color:var(--mute)}
+.alt{background:light-dark(#fff7ec,#1d1a24);border-block:1px solid var(--rule)}
+.toast{font-size:15px;color:var(--teal);font-weight:600;align-self:center}
+footer p{font-size:14px;color:var(--mute);max-width:none}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}}
+@media(prefers-reduced-motion:reduce){.stackbar div{transition:none}}
+@media print{.res{position:static}.btns,details:not([open]){display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="brand"><svg viewBox="0 0 46 56" aria-hidden="true"><path d="M12 22v-7a11 11 0 0 1 22 0v7" fill="none" stroke="#fff" stroke-width="4"/><path d="M5 22h36v20c0 6-8 10-18 13C13 52 5 48 5 42z" fill="#fff"/><text x="23" y="45" text-anchor="middle" font-size="22" font-weight="800" fill="#1f4fd8" font-family="Montserrat,sans-serif" style="stroke:none">$</text></svg><div><b>RETIRE <strong>RICH</strong></b><span>with Carmen Hornberger</span></div></div>
+  <h1>How big is your retirement income gap?</h1>
+  <p class="lede">Enter what you know. The answer updates as you type, in today's dollars, and nothing you enter leaves this page.</p>
+  <div class="by">A Retire Rich planning tool from Carmen Hornberger</div>
+  <div class="btns"><a class="cta hb" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment with Carmen</a></div>
+ </div>
+</header>
+
+<main>
+<section class="band">
+ <div class="wrap grid">
+  <form id="f" autocomplete="off">
+   <p class="note">The numbers loaded below are the worked example from the Retire Rich workshop. Replace them with your own.</p>
+   <fieldset><legend>About you</legend>
+    <div class="row">
+     <div><label for="age">Current age</label><div class="in"><input id="age" type="number" min="18" max="90" value="47"></div></div>
+     <div><label for="ret">Retirement age</label><div class="in"><input id="ret" type="number" min="40" max="80" value="63"></div></div>
+     <div><label for="life">Plan to age</label><div class="in"><input id="life" type="number" min="60" max="110" value="95"></div></div>
+    </div>
+    <p class="hint">Plan past the average. Many planners use 90 to 95 so the money doesn't run out first.</p>
+   </fieldset>
+   <fieldset><legend>Income you want in retirement</legend>
+    <div class="row">
+     <div><label for="goal">Yearly income goal, before tax</label><div class="in"><span>$</span><input id="goal" type="number" min="0" step="1000" value="150000"></div></div>
+    </div>
+    <p class="hint">In today's dollars. A common starting point is 70 to 80% of your current pay.</p>
+   </fieldset>
+   <fieldset><legend>Guaranteed income</legend>
+    <div class="row">
+     <div><label for="ss">Social Security at full retirement age</label><div class="in"><span>$</span><input id="ss" type="number" min="0" step="50" value="3200"><span class="u">/mo</span></div></div>
+     <div><label for="claim">Age you claim it</label><div class="in"><select id="claim"></select></div></div>
+    </div>
+    <p class="hint">Your estimate is on your statement at ssa.gov/myaccount. Add a spouse's benefit here too.</p>
+    <div class="row">
+     <div><label for="pen">Pension or other lifetime income</label><div class="in"><span>$</span><input id="pen" type="number" min="0" step="500" value="0"><span class="u">/yr</span></div></div>
+     <div><label for="penAge">Starts at age</label><div class="in"><input id="penAge" type="number" min="40" max="90" value="63"></div></div>
+    </div>
+   </fieldset>
+   <fieldset><legend>What you've saved</legend>
+    <div class="row">
+     <div><label for="tx">Taxable: brokerage, savings, money market</label><div class="in"><span>$</span><input id="tx" type="number" min="0" step="1000" value="125000"></div></div>
+     <div><label for="td">Tax deferred: IRA, 401(k), 403(b), TSP</label><div class="in"><span>$</span><input id="td" type="number" min="0" step="1000" value="140000"></div></div>
+     <div><label for="tf">Tax free: Roth, permanent life cash value</label><div class="in"><span>$</span><input id="tf" type="number" min="0" step="1000" value="0"></div></div>
+     <div><label for="add">You add each year until retiring</label><div class="in"><span>$</span><input id="add" type="number" min="0" step="500" value="20000"><span class="u">/yr</span></div></div>
+    </div>
+   </fieldset>
+   <details id="assume"><summary>Assumptions</summary>
+    <div class="row" style="margin-top:10px">
+     <div><label for="r1">Growth before retiring</label><div class="in"><input id="r1" type="number" step="0.5" value="6"><span class="u">%</span></div></div>
+     <div><label for="r2">Growth in retirement</label><div class="in"><input id="r2" type="number" step="0.5" value="5"><span class="u">%</span></div></div>
+     <div><label for="inf">Inflation</label><div class="in"><input id="inf" type="number" step="0.5" value="3"><span class="u">%</span></div></div>
+     <div><label for="tax">Tax on tax-deferred withdrawals</label><div class="in"><input id="tax" type="number" step="1" value="20"><span class="u">%</span></div></div>
+    </div>
+    <p class="hint">Social Security rises with inflation. Pensions are treated as flat unless they have a cost of living raise. Taxable account gains are not taxed here, to keep it simple.</p>
+   </details>
+   <div class="btns"><button type="button" id="reset">Load the example again</button><button type="button" id="clear">Clear my numbers</button></div>
+  </form>
+
+  <aside class="res panel" aria-live="polite">
+   <p class="finding" id="finding"></p>
+   <div class="figs">
+    <div class="fg"><b class="gapc" id="fYear"></b><small>yearly income gap, today's dollars</small></div>
+    <div class="fg"><b id="fGap"></b><small id="fGapL">more needed at retirement</small></div>
+    <div class="fg"><b class="tealc" id="fMonth"></b><small id="fMonthL">extra to save each month to close it</small></div>
+   </div>
+   <h3 id="chartT">Your savings by age, in today's dollars</h3>
+   <div class="fig"><svg id="chart" role="img" aria-label="Savings balance by age"></svg></div>
+   <h3 id="barT">A typical retirement year</h3>
+   <div class="stackbar" id="bar"></div>
+   <div class="key" id="key"></div>
+   <div class="btns"><a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment to go over your gap</a></div>
+  </aside>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap two">
+  <div>
+   <h2 id="ssT">When you claim Social Security changes your gap</h2>
+   <p>Claiming at 62 pays about 30% less for life than at 67. Waiting to 70 pays about 24% more. Below is each choice for your benefit, totalled to age <span class="lifeAge"></span>.</p>
+   <div class="scroll"><table id="ssTab"><thead><tr><th>Claim at</th><th>Monthly</th><th>Total to <span class="lifeAge"></span></th><th>Yearly gap</th></tr></thead><tbody></tbody></table></div>
+   <p class="note" style="margin-top:10px">Based on a full retirement age of 67 (born 1960 or later), in today's dollars. Your own record and spousal rules can change this.</p>
+  </div>
+  <div>
+   <h2 id="annT">Filling the gap with guaranteed lifetime income</h2>
+   <p id="annP"></p>
+   <div class="row" style="max-width:22em">
+    <div><label for="pay">Illustrative payout rate at retirement</label><div class="in"><input id="pay" type="number" step="0.1" value="6.5"><span class="u">%/yr</span></div></div>
+   </div>
+   <div class="scroll"><table id="annTab"><tbody></tbody></table></div>
+   <p class="note" style="margin-top:10px">The payout rate is an example, not a quote. Real rates depend on age, sex, product, options and the date you buy. Level payments lose buying power to inflation. Guarantees depend on the claims-paying ability of the issuing insurer.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>The Retire Rich method: your FIN # and income gap</h2>
+   <p>From the workshop: multiply your yearly income goal by your years in retirement to get your FIN #, then subtract your taxable, tax-deferred and tax-free totals. It is a strong wake-up number. The fuller estimate above also counts Social Security, pensions, growth and inflation, so it usually comes out lower.</p>
+   <div class="scroll"><table id="wsTab"><tbody></tbody></table></div>
+  </div>
+  <div>
+   <h2>The Rule of 72</h2>
+   <p>Divide 72 by a yearly return to see roughly how many years it takes money to double.</p>
+   <div class="scroll"><table id="r72"><thead><tr><th>Yearly return</th><th>Years to double</th><th>$10,000 by retirement</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Talk through your number with Carmen</h2>
+  <p>A short call can test these assumptions against your real Social Security record, pension options and tax picture, and look at ways to cover the gap with income that can't run out.</p>
+  <div class="btns">
+   <a class="cta" id="book" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment with Carmen</a>
+   <button type="button" id="copy">Copy my summary</button>
+   <span class="toast" id="toast" role="status"></span>
+  </div>
+  <p class="note" style="margin-top:12px">Pick a date and time on Carmen's calendar: <a href="https://calendarcarmen.com/" target="_blank" rel="noopener" style="color:inherit">calendarcarmen.com</a></p>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Retire Rich with Carmen Hornberger. Book a call at calendarcarmen.com.</p>
+  <p>This calculator gives educational estimates only. It is not investment, tax or legal advice and is not an offer of any product. Results depend on the assumptions shown, and actual returns, inflation, taxes and benefits will differ.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['age','ret','life','goal','ss','claim','pen','penAge','tx','td','tf','add','r1','r2','inf','tax','pay'];
+const claimSel=$('claim');
+claimSel.innerHTML=[62,63,64,65,66,67,68,69,70].map(a=>`<option value="${a}"${a===67?' selected':''}>${a}</option>`).join('');
+const defaults={};ids.forEach(k=>defaults[k]=$(k).value);
+const KEY='retireRichGapInputs';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
+
+const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+const short=v=>{const a=Math.abs(v);return '$'+(a>=1e6?(v/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e4?Math.round(v/1e3)+'k':Math.round(v).toLocaleString('en-US'))};
+const num=k=>{const v=parseFloat($(k).value);return isFinite(v)?v:0};
+
+// Social Security adjustment for claim age, full retirement age 67
+const ssFactor=a=>{const m=Math.round((a-67)*12);if(m>=0)return 1+m*(2/3)/100;const e=-m;return 1-(Math.min(e,36)*5/9+Math.max(e-36,0)*5/12)/100};
+
+function model(claimAge){
+ const A=Math.round(num('age')),R=Math.max(A,Math.round(num('ret'))),L=Math.max(R+1,Math.round(num('life')));
+ const G=num('goal'),SS=num('ss')*12*ssFactor(claimAge),P=num('pen'),PA=num('penAge');
+ const r1=num('r1')/100,r2=num('r2')/100,i=num('inf')/100,t=Math.min(.6,Math.max(0,num('tax')/100)),C=num('add');
+ let D=num('td'),O=num('tx')+num('tf');
+ const pts=[];let runOut=null,need=0,proj=0,shareR=0;
+ const shortAt=a=>{const k=a-A;const n=G*(1+i)**k;const s=a>=claimAge?SS*(1+i)**k:0;const p=a>=PA?P:0;return Math.max(0,n-s-p)};
+ for(let a=A;a<=L;a++){
+  const k=a-A,defl=(1+i)**k;
+  if(a===R){proj=D+O;shareR=proj>0?D/proj:0}
+  pts.push([a,(D+O)/defl]);
+  if(a===L)break;
+  if(a<R){D=D*(1+r1)+C;O*=1+r1;continue}
+  const tot=D+O,sh=tot>0?D/tot:0,gross=shortAt(a)/(1-t*sh),take=Math.min(gross,tot);
+  if(tot>0){D-=take*sh;O-=take*(1-sh)}
+  if(take<gross-1&&runOut===null)runOut=a;
+  D*=1+r2;O*=1+r2;
+ }
+ for(let a=R;a<L;a++)need+=shortAt(a)/(1-t*shareR)/(1+r2)**(a-R);
+ const gapF=Math.max(0,need-proj),yw=R-A,cov=need>0?Math.min(1,proj/need):1;
+ const typ=Math.max(R,claimAge,Math.min(PA,L-1)),defT=(1+i)**(typ-A);
+ const ssReal=typ>=claimAge?SS:0,penReal=typ>=PA?P/defT:0,shortT=shortAt(typ)/defT;
+ const yearGap=shortT*(1-cov);
+ const m=r1/12,n=yw*12,fv=n>0?(m>0?((1+m)**n-1)/m:n):0;
+ return{A,R,L,G,SS,claimAge,pts,runOut,need,proj,gapF,gapT:gapF/(1+i)**yw,cov,yearGap,ssReal,penReal,shortT,monthly:fv>0?gapF/fv:null,yw,i,typ,tot0:num('tx')+num('td')+num('tf')}
+}
+
+const s=$('chart');let cur=null;
+const draw=()=>{if(!cur)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const pts=cur.pts,ml=58,mr=14,mt=24,mb=30,x0=pts[0][0],x1=pts[pts.length-1][0];
+ const mx=Math.max(1,...pts.map(p=>p[1]));const pow=10**Math.floor(Math.log10(mx)),step=[1,2,2.5,5,10].map(v=>v*pow).find(v=>mx/v<=4)||pow*10,top=Math.ceil(mx/step)*step;
+ const X=a=>ml+(a-x0)/Math.max(1,x1-x0)*(W-ml-mr),Y=v=>mt+(1-v/top)*(H-mt-mb);
+ let g='';for(let v=0;v<=top+1;v+=step)g+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${Y(v)+5}" text-anchor="end">${short(v)}</text>`;
+ const tk=W<520?10:5;for(let a=Math.ceil(x0/tk)*tk;a<=x1;a+=tk)g+=`<text x="${X(a)}" y="${H-8}" text-anchor="middle">${a}</text>`;
+ const line=pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+','+Y(Math.max(0,p[1])).toFixed(1)).join('');
+ g+=`<path d="${line}L${X(x1)},${Y(0)}L${X(x0)},${Y(0)}Z" fill="var(--teal)" opacity=".22"/><path d="${line}" fill="none" stroke="var(--teal)" stroke-width="3"/>`;
+ g+=`<line x1="${X(cur.R)}" x2="${X(cur.R)}" y1="${mt-8}" y2="${Y(0)}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${X(cur.R)+6}" y="${mt+4}" style="fill:var(--ink)">Retire at ${cur.R}</text>`;
+ if(cur.runOut!==null){const rx=X(cur.runOut);g+=`<circle cx="${rx}" cy="${Y(0)}" r="7" fill="var(--gap)"/><text x="${Math.min(rx,W-mr-4)}" y="${Y(0)-14}" text-anchor="${rx>W-120?'end':'middle'}" style="fill:var(--gap);font-weight:700">Runs short at ${cur.runOut}</text>`}
+ s.innerHTML=g};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+function render(){
+ const c=Math.round(num('claim'))||67;const M=model(c);cur=M;
+ try{const o={};ids.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+ document.querySelectorAll('.lifeAge').forEach(e=>e.textContent=M.L);
+ const ok=M.gapF<1;
+ $('finding').textContent=ok?`Your plan covers your income goal to age ${M.L}, on these assumptions.`:M.runOut!==null?`At this pace your savings run short at age ${M.runOut}, leaving ${money(M.yearGap)} a year of your goal uncovered.`:`You're about ${money(M.yearGap)} a year short of your goal.`;
+ $('fYear').textContent=money(M.yearGap);
+ $('fGap').textContent=M.gapT>=1e6?short(M.gapT):money(M.gapT);$('fGapL').textContent=`more savings needed at retirement, today's dollars (${short(M.gapF)} in future dollars)`;
+ $('fMonth').textContent=M.monthly===null?'n/a':money(M.monthly);$('fMonthL').textContent=M.monthly===null?'already at retirement age':`extra to save each month to close it by ${M.R}`;
+ draw();
+ const tot=Math.max(1,M.G),sv=Math.max(0,M.shortT-M.yearGap);
+ const parts=[['Social Security',M.ssReal,'var(--blue)'],['Pension and other',M.penReal,'color-mix(in srgb,var(--blue) 55%,var(--card))'],['From your savings',sv,'var(--teal)'],['Income gap',M.yearGap,'var(--gap)']].filter(p=>p[1]>0.5);
+ $('barT').textContent=`A typical year from age ${M.typ}, out of your ${money(M.G)} goal`;
+ $('bar').innerHTML=parts.map(p=>`<div style="width:${Math.min(100,p[1]/tot*100)}%;background:${p[2]}" title="${p[0]}"></div>`).join('');
+ $('key').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${money(p[1])}</span>`).join('');
+ // Social Security timing
+ const rows=[62,65,67,70].concat([c]).filter((v,j,a)=>a.indexOf(v)===j).sort((a,b)=>a-b).map(a=>{const m=model(a),mo=num('ss')*ssFactor(a),yrs=Math.max(0,M.L-Math.max(a,M.A));return `<tr class="${a===c?'on':''}"><td>${a}${a===c?' (yours)':''}</td><td>${money(mo)}</td><td>${short(mo*12*yrs)}</td><td>${money(m.yearGap)}</td></tr>`});
+ $('ssTab').tBodies[0].innerHTML=rows.join('');
+ // Guaranteed income fill
+ const pay=num('pay')/100,incR=M.yearGap*(1+M.i)**M.yw,prem=pay>0?incR/pay:0;
+ $('annP').textContent=ok?'On these numbers there is no gap to fill. Some people still turn part of their savings into lifetime income so a long life or a bad market can\'t cut their paycheck.':`One way to close a gap is to turn part of your savings into income that pays for life, however long that is. Here is what covering your ${money(M.yearGap)} yearly gap could take at retirement.`;
+ $('annTab').tBodies[0].innerHTML=ok?'':[['Yearly income needed at '+M.R+' (future dollars)',money(incR)],['Lump sum at an illustrative '+num('pay')+'% payout',money(prem)],['Savings needed to self-fund the gap to '+M.L,money(M.gapF)],['Your projected savings at '+M.R,money(M.proj)]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ // Workshop method
+ const yrsRet=M.L-M.R,fin=M.G*yrsRet,wsGap=fin-M.tot0;
+ $('wsTab').tBodies[0].innerHTML=[['Years of retirement ('+M.R+' to '+M.L+')',String(yrsRet)],['Your FIN # (income goal × years of retirement)',money(fin)],['Taxable + tax deferred + tax free totals',money(M.tot0)],['Retire Rich income gap',money(Math.max(0,wsGap))],['Fuller estimate above, in today\'s dollars',money(M.gapT)]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ const r72=[5,6,8,9,12].concat([num('r1')]).filter((v,j,a)=>v>0&&a.indexOf(v)===j).sort((a,b)=>a-b);
+ $('r72').tBodies[0].innerHTML=r72.map(r=>`<tr class="${r===num('r1')?'on':''}"><td>${r}%${r===num('r1')?' (yours)':''}</td><td>${(72/r).toFixed(1)}</td><td>${money(10000*(1+r/100)**M.yw)}</td></tr>`).join('');
+}
+window.__sum=()=>{const M=cur;return `My Retire Rich income gap check\nAge ${M.A}, retiring at ${M.R}, planning to ${M.L}\nIncome goal: ${money(M.G)} a year (today's dollars)\nSocial Security claimed at ${M.claimAge}\nYearly income gap: ${money(M.yearGap)}\nMore needed at retirement: ${money(M.gapT)} in today's dollars\n${M.runOut!==null?'Savings run short at age '+M.runOut+'\n':''}${M.monthly!==null?'Extra monthly saving to close it: '+money(M.monthly)+'\n':''}Assumptions: ${num('r1')}% growth before, ${num('r2')}% in retirement, ${num('inf')}% inflation. Educational estimate only.`};
+$('f').addEventListener('input',render);$('f').addEventListener('submit',e=>e.preventDefault());$('pay').addEventListener('input',render);
+$('reset').addEventListener('click',()=>{ids.forEach(k=>$(k).value=defaults[k]);render()});
+$('clear').addEventListener('click',()=>{['tx','td','tf','add','pen','ss','goal'].forEach(k=>$(k).value=0);render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__sum());$('toast').textContent='Summary copied. Paste it into an email or note.'}catch(e){$('toast').textContent='Copy was blocked by this browser.'}});
+render();
+}
+</script>
+</body>
+</html>
