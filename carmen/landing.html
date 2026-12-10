@@ -107,8 +107,25 @@ footer{padding:32px max(5vw,18px);font-size:14px;color:var(--mute);border-top:1p
 footer p{max-width:none}
 .todo{background:#fff4c2;border:1px dashed #c99a00;border-radius:8px;padding:10px 14px;color:#5c4600}
 
+/* register / opt-in */
+.reg{background:linear-gradient(180deg,#fff 0%,#eef4ff 100%)}
+.reg .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.regform{background:#fff;border:1px solid var(--rule);border-top:6px solid var(--cta);border-radius:16px;padding:clamp(20px,3vw,32px);box-shadow:0 14px 34px rgba(31,79,216,.10)}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.field input{width:100%;font:inherit;font-size:18px;padding:12px 14px;min-height:52px;border:2px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,99,224,.18)}
+.field input[aria-invalid="true"]{border-color:var(--gap)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--mute);margin:4px 0 18px}
+.consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--blue)}
+.regform .btns{margin-top:0;flex-direction:column}
+.regform .btns button{width:100%;cursor:pointer}
+.regform .err{color:var(--gap);font-size:15px;font-weight:600;min-height:1.4em;margin:0 0 10px}
+.regform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:14px}
+
 @media (max-width:820px){
- .hero .wrap,.split{grid-template-columns:1fr}
+ .hero .wrap,.split,.reg .wrap{grid-template-columns:1fr}
  .top .cta:not(.up){display:none}
 }
 </style>
@@ -122,6 +139,7 @@ footer p{max-width:none}
    <span><b>RETIRE <strong>RICH</strong></b><span>with Carmen Hornberger</span></span>
   </a>
   <nav class="topnav">
+   <a class="login" href="#register">Register</a>
    <a class="login" href="#login">Log in</a>
    <a class="cta up" href="#pricing">Upgrade</a>
    <a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book a call with Carmen</a>
@@ -137,7 +155,7 @@ footer p{max-width:none}
    <h1>You know what you've saved. Do you know your <em>income gap</em>?</h1>
    <p class="lede">Your income gap is the difference between the income you'll want in retirement and what your savings, Social Security and pension can pay you each year. Most people have never worked it out, and it's the number that decides whether your money lasts.</p>
    <div class="btns">
-    <a class="cta" href="https://buy.stripe.com/test_bJe4gz6ne70wd3fgWLbEA04">Get my Income Gap Check · $199</a>
+    <a class="cta" href="#register">Get my Income Gap Check · $199</a>
     <a class="ghost" href="index.html">Try the free calculator first</a>
    </div>
    <p class="small" style="margin-top:14px">Plain-English results. No account numbers or Social Security number needed.</p>
@@ -200,7 +218,7 @@ footer p{max-width:none}
    <span class="kicker">The $199 Income Gap Check</span>
    <h2>Find out where you stand, in plain numbers</h2>
    <p>The Retire Rich Income Gap Check takes the method Carmen teaches in her workshop and runs it on your own numbers. You'll see how big your gap is, the age your savings could run short, and what it would take to close the gap.</p>
-   <div class="btns"><a class="cta" href="https://buy.stripe.com/test_bJe4gz6ne70wd3fgWLbEA04">Get my Income Gap Check · $199</a></div>
+   <div class="btns"><a class="cta" href="#register">Get my Income Gap Check · $199</a></div>
   </div>
   <div>
    <ul class="check">
@@ -247,7 +265,7 @@ footer p{max-width:none}
      <li>Lifetime-income illustration</li>
      <li>Your personal report</li>
     </ul>
-    <div class="btns"><a class="cta" href="https://buy.stripe.com/test_bJe4gz6ne70wd3fgWLbEA04">Pay $199 and get my check</a></div>
+    <div class="btns"><a class="cta" href="#register">Register and get my check · $199</a></div>
    </div>
    <div class="price">
     <span class="tag b">Next step</span>
@@ -277,6 +295,46 @@ footer p{max-width:none}
  </div>
 </section>
 
+<!-- REGISTER / OPT-IN -->
+<section class="band reg" id="register">
+ <div class="wrap">
+  <div>
+   <span class="kicker">Register</span>
+   <h2>Get your Income Gap Check</h2>
+   <p class="lede">Tell us where to send your report, then pay securely by card. It takes about a minute.</p>
+   <ul class="check">
+    <li>Your yearly gap and the age your money could run short</li>
+    <li>Social Security timing compared at 62, 65, 67 and 70</li>
+    <li>A lifetime-income illustration and a personal report to keep</li>
+    <li>The option to go over it on a call with Carmen, with no obligation</li>
+   </ul>
+   <p class="small">Not ready to pay? Register with the second button to try the free calculator and get Carmen's retirement income tips.</p>
+  </div>
+  <form class="regform" id="regform" novalidate
+        data-endpoint=""
+        data-checkout="https://buy.stripe.com/test_bJe4gz6ne70wd3fgWLbEA04"
+        data-free="index.html">
+   <div class="field">
+    <label for="rf-name">First name</label>
+    <input id="rf-name" name="name" type="text" autocomplete="given-name" required maxlength="80">
+   </div>
+   <div class="field">
+    <label for="rf-email">Email</label>
+    <input id="rf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160">
+   </div>
+   <div class="hp" aria-hidden="true"><label for="rf-web">Leave this empty</label><input id="rf-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+   <label class="consent"><input type="checkbox" name="consent" id="rf-consent" required>
+    <span>Yes, email me my results and occasional retirement income tips from Carmen. I can unsubscribe any time.</span></label>
+   <p class="err" id="rf-err" role="alert"></p>
+   <div class="btns">
+    <button class="cta" type="submit" value="buy">Register and pay $199</button>
+    <button class="ghost" type="submit" value="free">Register free and try the calculator</button>
+   </div>
+   <div class="trust"><span>🔒 Secure card payment by Stripe</span><span>No account numbers or Social Security number</span></div>
+  </form>
+ </div>
+</section>
+
 <!-- FAQ -->
 <section class="band alt">
  <div class="wrap narrow">
@@ -297,7 +355,7 @@ footer p{max-width:none}
   <h2>Don't find out about your gap at 70.</h2>
   <p class="lede" style="color:#dce6ff">The earlier you know the number, the more ways you have to close it. Find yours now.</p>
   <div class="btns">
-   <a class="cta" href="https://buy.stripe.com/test_bJe4gz6ne70wd3fgWLbEA04">Get my Income Gap Check · $199</a>
+   <a class="cta" href="#register">Get my Income Gap Check · $199</a>
    <a class="ghost" href="index.html">Try the free calculator</a>
   </div>
   <p class="small" style="color:#dce6ff;margin-top:16px">Book on Carmen's calendar: <a href="https://calendarcarmen.com/" target="_blank" rel="noopener" style="color:#fff">calendarcarmen.com</a></p>
@@ -312,5 +370,36 @@ footer p{max-width:none}
  </div>
 </footer>
 
+
+<script>
+// Opt-in form. Sends name + email to data-endpoint (if set), then:
+//  "buy"  -> Stripe Payment Link with the email prefilled
+//  "free" -> the free calculator
+(function(){
+ var f=document.getElementById('regform'); if(!f) return;
+ var err=document.getElementById('rf-err'), choice='buy', el=f.elements;
+ f.querySelectorAll('button[type=submit]').forEach(function(b){b.addEventListener('click',function(){choice=b.value;});});
+ function bad(el,msg){el.setAttribute('aria-invalid','true');el.focus();err.textContent=msg;return false;}
+ f.addEventListener('submit',function(e){
+  e.preventDefault(); err.textContent='';
+  f.querySelectorAll('[aria-invalid]').forEach(function(el){el.removeAttribute('aria-invalid');});
+  var name=el.name.value.trim(), email=el.email.value.trim();
+  if(!name) return bad(el.name,'Please enter your first name.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad(el.email,'Please enter a valid email address.');
+  if(!el.consent.checked) return bad(el.consent,'Please tick the box so we can email you your results.');
+  if(el.website.value) return; // bot
+  var next = choice==='free' ? f.dataset.free
+    : f.dataset.checkout+'?prefilled_email='+encodeURIComponent(email)+'&client_reference_id='+encodeURIComponent('optin-'+Date.now());
+  var go=function(){window.location.href=next;};
+  var ep=f.dataset.endpoint;
+  if(!ep) return go();
+  f.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+  var t=setTimeout(go,4000);
+  fetch(ep,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},keepalive:true,
+   body:JSON.stringify({name:name,email:email,intent:choice,page:location.pathname,consent:true})})
+   .catch(function(){}).then(function(){clearTimeout(t);go();});
+ });
+})();
+</script>
 </body>
 </html>
