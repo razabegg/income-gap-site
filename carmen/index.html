@@ -81,6 +81,8 @@ footer p{font-size:14px;color:var(--mute);max-width:none}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}}
 @media(prefers-reduced-motion:reduce){.stackbar div{transition:none}}
+.pdfbtn{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pdfmsg:empty{display:none}
 @media print{.res{position:static}.btns,details:not([open]){display:none}body{background:#fff}}
 </style>
 </head>
@@ -157,7 +159,8 @@ footer p{font-size:14px;color:var(--mute);max-width:none}
    <h3 id="barT">A typical retirement year</h3>
    <div class="stackbar" id="bar"></div>
    <div class="key" id="key"></div>
-   <div class="btns"><a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment to go over your gap</a></div>
+   <div class="btns"><button type="button" class="pdfbtn">Download my report (PDF)</button><a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment to go over your gap</a></div>
+   <p class="note pdfmsg" role="status"></p>
   </aside>
  </div>
 </section>
@@ -203,6 +206,7 @@ footer p{font-size:14px;color:var(--mute);max-width:none}
   <p>A short call can test these assumptions against your real Social Security record, pension options and tax picture, and look at ways to cover the gap with income that can't run out.</p>
   <div class="btns">
    <a class="cta" id="book" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment with Carmen</a>
+   <button type="button" class="pdfbtn">Download my report (PDF)</button>
    <button type="button" id="copy">Copy my summary</button>
    <span class="toast" id="toast" role="status"></span>
   </div>
@@ -309,6 +313,61 @@ $('f').addEventListener('input',render);$('f').addEventListener('submit',e=>e.pr
 $('reset').addEventListener('click',()=>{ids.forEach(k=>$(k).value=defaults[k]);render()});
 $('clear').addEventListener('click',()=>{['tx','td','tf','add','pen','ss','goal'].forEach(k=>$(k).value=0);render()});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window.__sum());$('toast').textContent='Summary copied. Paste it into an email or note.'}catch(e){$('toast').textContent='Copy was blocked by this browser.'}});
+// PDF report: builds a light, print-sized copy of the results and downloads it.
+// html2pdf.js (MIT) is vendored in vendor/ and loaded on first click.
+const PAL={'--teal':'#10a35a','--blue':'#1f63e0','--gap':'#e23d4b','--ink':'#14182b','--mute':'#4f5873','--rule':'#d5def2','--card':'#f3f7ff','--brand':'#1f4fd8','--bg':'#ffffff'};
+const fixCol=h=>h.replace(/color-mix\(in srgb,var\(--blue\) 55%,var\(--card\)\)/g,'#93b3ee').replace(/var\((--[a-z]+)\)/g,(m,k)=>PAL[k]||m);
+let libP=null;
+const loadLib=()=>libP||(libP=new Promise((ok,no)=>{const t=document.createElement('script');t.src='vendor/html2pdf.bundle.min.js';t.onload=()=>ok(window.html2pdf);t.onerror=()=>{libP=null;no(new Error('load'))};document.head.appendChild(t)}));
+const chartPng=()=>new Promise(ok=>{
+ const box=s.getBoundingClientRect(),w=Math.max(300,Math.round(box.width)),h=Math.max(200,Math.round(box.height));
+ let x=fixCol(s.outerHTML).replace('<svg ',`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `).replace(/<svg([^>]*)>/,`<svg$1><style>text{font:13px Arial,Helvetica,sans-serif;fill:#4f5873}</style><rect width="100%" height="100%" fill="#fff"/>`);
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0,w,h);ok({src:c.toDataURL('image/png'),w,h})};img.onerror=()=>ok(null);
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tbl=(id,head)=>{const t=$(id);if(!t||!t.tBodies[0].rows.length)return '';return `<table>${head&&t.tHead?t.tHead.outerHTML:''}${t.tBodies[0].outerHTML}</table>`};
+async function buildReport(){
+ const M=cur,img=await chartPng(),d=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+ const inp=[['Current age',num('age')],['Retirement age',num('ret')],['Plan to age',num('life')],['Yearly income goal',money(num('goal'))],['Social Security at 67',money(num('ss'))+'/mo'],['Claiming Social Security at',num('claim')],['Pension or other income',num('pen')?money(num('pen'))+'/yr from '+num('penAge'):'None'],['Taxable savings',money(num('tx'))],['Tax-deferred savings',money(num('td'))],['Tax-free savings',money(num('tf'))],['Added each year until retiring',money(num('add'))]];
+ const el=document.createElement('div');
+ el.innerHTML=fixCol(`<style>
+ .rp{width:720px;font:12.5px/1.5 Montserrat,Arial,sans-serif;color:#14182b;background:#fff}
+ .rp h1{font-size:24px;margin:0 0 2px;font-weight:800}.rp h2{font-size:16px;margin:18px 0 6px;font-weight:800;color:#1f4fd8}
+ .rp .hd{background:#1f4fd8;color:#fff;padding:16px 22px;border-radius:8px;margin-bottom:14px}.rp .hd small{color:#dce6ff;font-size:12px}
+ .rp .fd{font-size:17px;font-weight:800;margin:4px 0 10px}
+ .rp .figs{display:flex;gap:10px;margin-bottom:8px}.rp .fg{flex:1;background:#f3f7ff;border-radius:8px;padding:10px}.rp .fg b{display:block;font-size:21px;font-weight:800}.rp .fg small{font-size:11px;color:#4f5873}
+ .rp table{width:100%;border-collapse:collapse;font-size:12px}.rp td,.rp th{text-align:left;padding:5px 8px;border-bottom:1px solid #d5def2}.rp th{color:#4f5873;font-weight:600}.rp tr.on td{font-weight:700;background:#f3f7ff}.rp td+td{text-align:right}.rp th+th{text-align:right}
+ .rp .ins{display:flex;gap:18px}.rp .ins table td+td{font-weight:600}
+ .rp .bar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:6px 0}.rp .key span{margin-right:14px;font-size:11.5px;color:#4f5873}.rp .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+ .rp p{max-width:none;margin:0 0 8px}.rp .nb{page-break-inside:avoid}.rp .fine{font-size:10px;color:#4f5873;margin-top:14px}
+ </style>
+ <div class="rp">
+  <div class="hd"><h1>My Retire Rich Income Gap Report</h1><small>Retire Rich with Carmen Hornberger · Prepared ${esc(d)}</small></div>
+  <div class="nb"><h2>Your numbers</h2><div class="ins">${[inp.slice(0,6),inp.slice(6)].map(g=>`<table><tbody>${g.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`).join('')}</div></div>
+  <div class="nb"><h2>Your result</h2><p class="fd">${esc($('finding').textContent)}</p>
+   <div class="figs"><div class="fg"><b style="color:var(--gap)">${esc($('fYear').textContent)}</b><small>yearly income gap, today's dollars</small></div><div class="fg"><b>${esc($('fGap').textContent)}</b><small>${esc($('fGapL').textContent)}</small></div><div class="fg"><b style="color:var(--teal)">${esc($('fMonth').textContent)}</b><small>${esc($('fMonthL').textContent)}</small></div></div></div>
+  <div class="nb"><h2>${esc($('chartT').textContent)}</h2>${img?`<img src="${img.src}" style="width:100%;height:auto;display:block">`:''}</div>
+  <div class="nb"><h2>${esc($('barT').textContent)}</h2><div class="bar">${$('bar').innerHTML}</div><div class="key">${$('key').innerHTML}</div></div>
+  <div class="nb"><h2>When you claim Social Security</h2>${tbl('ssTab',true)}</div>
+  <div class="nb"><h2>Filling the gap with lifetime income</h2><p>${esc($('annP').textContent)}</p>${tbl('annTab')}</div>
+  <div class="nb"><h2>The Retire Rich method: FIN # and income gap</h2>${tbl('wsTab')}</div>
+  <div class="nb"><p class="fine"><b>Assumptions:</b> ${num('r1')}% growth before retiring, ${num('r2')}% in retirement, ${num('inf')}% inflation, ${num('tax')}% tax on tax-deferred withdrawals, illustrative ${num('pay')}% lifetime-income payout rate. Social Security based on a full retirement age of 67.</p>
+  <p class="fine">This report is an educational estimate based on the numbers and assumptions above. It is not investment, tax or legal advice and is not an offer to sell any product. Actual returns, inflation, taxes and benefits will differ. Lifetime-income figures are illustrations, not quotes; guarantees depend on the claims-paying ability of the issuing insurer.</p>
+  <p class="fine"><b>Talk it through with Carmen:</b> book a call at calendarcarmen.com</p></div>
+ </div>`);
+ return el;
+}
+document.querySelectorAll('.pdfbtn').forEach(b=>b.addEventListener('click',async()=>{
+ const msgs=document.querySelectorAll('.pdfmsg,#toast'),say=t=>msgs.forEach(m=>m.textContent=t);
+ const btns=document.querySelectorAll('.pdfbtn');btns.forEach(x=>{x.disabled=true});say('Preparing your PDF…');
+ try{
+  const [h2p,el]=await Promise.all([loadLib(),buildReport()]);
+  await h2p().set({margin:[10,10,12,10],filename:'retire-rich-income-gap-report.pdf',image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'letter',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:'.nb'}}).from(el).save();
+  say('Your PDF report has downloaded.');
+ }catch(e){say('The PDF could not be made in this browser. Use your browser\'s Print and choose Save as PDF.')}
+ finally{btns.forEach(x=>{x.disabled=false})}
+}));
 render();
 }
 </script>
