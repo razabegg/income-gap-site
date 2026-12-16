@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.className+=" locked"</script>
+<style>html.locked body{visibility:hidden}</style>
+<title>My saved reports | Retire Rich Income Gap Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+/* Landing page for the $199 Income Gap Check. Same palette as the calculator:
+   white ground, royal blue brand band, green savings, coral gap, orange buttons. Light only. */
+:root{color-scheme:light;--bg:#fff;--card:#f3f7ff;--ink:#14182b;--mute:#4f5873;--rule:#d5def2;--green:#10a35a;--blue:#1f63e0;--gap:#e23d4b;--brand:#1f4fd8;--cta:#ff7a1a;--cream:#fff7ec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,88px) max(5vw,18px)}
+.wrap{max-width:1140px;margin:0 auto}
+.narrow{max-width:760px}
+h1{font-weight:800;font-size:clamp(36px,5.4vw,62px);line-height:1.04;letter-spacing:-.025em;margin:0 0 18px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 14px;max-width:66ch}
+.lede{font-size:clamp(19px,1.8vw,22px);color:var(--mute)}
+.kicker{display:inline-block;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+a{color:var(--blue)}
+.cta,.ghost{font:inherit;font-size:17px;font-weight:700;border-radius:10px;min-height:52px;padding:12px 22px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.cta{background:var(--cta);color:#fff;border:2px solid var(--cta)}
+.cta:hover{filter:brightness(1.07)}
+.ghost{border:2px solid currentColor;color:var(--blue);background:transparent}
+.cta:focus-visible,.ghost:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.small{font-size:15px;color:var(--mute)}
+
+/* top bar */
+.top{background:var(--brand);color:#fff;padding:14px max(5vw,18px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}
+.brand svg{width:36px;height:44px;flex:none}
+.brand b{display:block;font-size:19px;font-weight:500;letter-spacing:.06em;line-height:1.1}
+.brand b strong{font-weight:800}
+.brand span{display:block;font-size:13px;color:#dce6ff}
+.top .cta{min-height:44px;font-size:15px;padding:8px 16px;background:#fff;color:var(--brand);border-color:#fff}
+.topnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top .login{color:#fff;font-weight:700;font-size:15px;padding:8px 10px}
+.top .cta.up{background:var(--cta);border-color:var(--cta);color:#fff}
+
+
+main{background:linear-gradient(180deg,#eef4ff 0%,#fff 100%);min-height:70vh}
+.top button.out{font:inherit;font-size:15px;font-weight:700;color:#fff;background:transparent;border:2px solid #fff;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer}
+.top button.out:hover{background:rgba(255,255,255,.14)}.top button.out:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+.head h1{margin:0 0 6px}
+.list{display:grid;gap:14px}
+.rep{background:#fff;border:1px solid var(--rule);border-left:6px solid var(--blue);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;box-shadow:0 8px 22px rgba(31,79,216,.07)}
+.rep h2{font-size:21px;margin:0 0 2px;letter-spacing:0}
+.rep .when{font-size:14px;color:var(--mute);margin:0 0 8px}
+.figs{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;color:var(--mute)}
+.figs b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.figs .gap b{color:var(--gap)}.figs .ok b{color:var(--green)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.acts .cta,.acts .ghost,.acts button{min-height:44px;font-size:15px;padding:8px 16px}
+.acts button{font:inherit;font-size:15px;font-weight:700;border-radius:10px;border:2px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer}
+.acts button:hover{border-color:var(--blue)}.acts button.del{color:var(--gap)}
+.acts button.yes{background:var(--gap);border-color:var(--gap);color:#fff}
+.ren{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.ren input{flex:1 1 220px;font:inherit;font-size:17px;padding:8px 12px;min-height:44px;border:2px solid var(--rule);border-radius:10px}
+.empty{background:#fff;border:2px dashed var(--rule);border-radius:14px;padding:28px;text-align:center}
+.empty p{margin:0 auto 14px}
+.msg{font-size:16px;font-weight:600;min-height:1.4em}.msg.err{color:var(--gap)}.msg.ok{color:var(--green)}
+[hidden]{display:none!important}
+@media (max-width:820px){.top .cta:not(.up){display:none}}
+@media (max-width:640px){.rep{grid-template-columns:minmax(0,1fr)}.acts{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="top">
+ <div class="wrap">
+  <a class="brand" href="my-report-0f25d61b61.html" aria-label="Retire Rich with Carmen Hornberger">
+   <svg viewBox="0 0 46 56" aria-hidden="true"><path d="M12 24v-8a11 11 0 0 1 22 0v8" fill="none" stroke="#fff" stroke-width="5"/><rect x="3" y="22" width="40" height="32" rx="5" fill="#fff"/><text x="23" y="46" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="22" fill="#1f4fd8">$</text></svg>
+   <span><b>RETIRE <strong>RICH</strong></b><span>with Carmen Hornberger</span></span>
+  </a>
+  <nav class="topnav">
+   <a class="login" href="my-report-0f25d61b61.html">Calculator</a>
+   <button type="button" class="out logout">Log out</button>
+  </nav>
+ </div>
+</div>
+
+<main class="band">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <span class="kicker">My account</span>
+    <h1>My saved reports</h1>
+    <p class="small">Signed in as <b id="who"></b></p>
+   </div>
+   <a class="cta" href="my-report-0f25d61b61.html">Open the calculator</a>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" hidden>
+   <h2>No saved reports yet</h2>
+   <p>Open the calculator, put in your numbers, and choose <b>Save report</b>. Your saved reports will show up here so you can open them again, compare them, or update them later.</p>
+   <a class="cta" href="my-report-0f25d61b61.html">Start my first report</a>
+  </div>
+ </div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script src="auth.js"></script>
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var back='login.html?next=profile.html';
+ var money=function(v){return v==null?'n/a':'$'+Math.round(v).toLocaleString('en-US')};
+ var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+ var when=function(d){return new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})};
+ function say(t,ok){var m=$('msg');m.textContent=t;m.className='msg '+(ok?'ok':'err');}
+
+ IG.client().then(async function(sb){
+  if(!(await IG.hasAccess(sb))) return location.replace(back);
+  var user=(await sb.auth.getSession()).data.session.user;
+  $('who').textContent=user.email||'';
+  document.querySelectorAll('.logout').forEach(function(b){b.addEventListener('click',function(){IG.logOut(sb)})});
+  var rows=[];
+
+  function card(r){
+   var x=r.results||{}, gap=(x.yearGap||0)>=1;
+   return '<article class="rep" data-id="'+esc(r.id)+'">'+
+    '<div><h2>'+esc(r.name)+'</h2><p class="when">Saved '+esc(when(r.updated_at||r.created_at))+(x.retireAge?' · retire at '+esc(x.retireAge)+', plan to '+esc(x.planTo):'')+'</p>'+
+    '<div class="figs">'+
+     (gap?'<span class="gap"><b>'+money(x.yearGap)+'</b>yearly income gap</span><span><b>'+money(x.gapToday)+'</b>more needed at retirement</span>'
+         :'<span class="ok"><b>No gap</b>on these numbers</span>')+
+     (x.goal?'<span><b>'+money(x.goal)+'</b>yearly income goal</span>':'')+
+    '</div></div>'+
+    '<div class="acts"><a class="cta" href="my-report-0f25d61b61.html?report='+encodeURIComponent(r.id)+'">Open</a>'+
+     '<button type="button" data-act="ren">Rename</button><button type="button" class="del" data-act="del">Delete</button></div>'+
+    '</article>';
+  }
+  function paint(){
+   $('list').innerHTML=rows.map(card).join('');
+   $('empty').hidden=rows.length>0;
+  }
+  async function load(){
+   var r=await sb.from('saved_reports').select('id,name,results,created_at,updated_at').order('updated_at',{ascending:false});
+   if(r.error){ say('Your saved reports could not be loaded. Please refresh the page.'); rows=[]; $('empty').hidden=true; return; }
+   rows=r.data||[]; paint();
+  }
+  await load();
+  document.documentElement.classList.remove('locked');
+
+  $('list').addEventListener('click',async function(e){
+   var b=e.target.closest('button'); if(!b) return;
+   var art=b.closest('.rep'), id=art.dataset.id, row=rows.find(function(x){return x.id===id});
+   var act=b.dataset.act;
+   if(act==='del'){ b.textContent='Yes, delete it'; b.className='yes'; b.dataset.act='del2';
+    var keep=document.createElement('button'); keep.type='button'; keep.textContent='Keep'; keep.dataset.act='keep'; b.after(keep); b.focus(); return; }
+   if(act==='keep'){ paint(); return; }
+   if(act==='del2'){ b.disabled=true;
+    var d=await sb.from('saved_reports').delete().eq('id',id);
+    if(d.error) return say('That report could not be deleted. Please try again.');
+    rows=rows.filter(function(x){return x.id!==id}); paint(); say('Report deleted.',true); return; }
+   if(act==='ren'){ if(art.querySelector('.ren')) return;
+    var f=document.createElement('form'); f.className='ren';
+    f.innerHTML='<label class="small" for="rn-'+esc(id)+'" style="flex-basis:100%">New name</label><input id="rn-'+esc(id)+'" maxlength="80"><div class="acts"><button type="submit">Save name</button><button type="button" data-act="keep">Cancel</button></div>';
+    f.querySelector('input').value=row.name; art.appendChild(f); f.querySelector('input').focus();
+    f.addEventListener('submit',async function(ev){ ev.preventDefault();
+     var n=f.querySelector('input').value.trim().slice(0,80); if(!n) return;
+     var u=await sb.from('saved_reports').update({name:n}).eq('id',id).select('id,name,results,created_at,updated_at').single();
+     if(u.error) return say('That report could not be renamed. Please try again.');
+     rows=rows.map(function(x){return x.id===id?u.data:x}); paint(); say('Report renamed.',true);
+    });
+   }
+  });
+ }).catch(function(){ location.replace(back); });
+})();
+</script>
+</body>
+</html>

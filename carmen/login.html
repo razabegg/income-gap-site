@@ -130,6 +130,7 @@ main{background:linear-gradient(180deg,#eef4ff 0%,#fff 100%);min-height:70vh}
  function show(v){['vSignin','vForgot','vSet'].forEach(function(id){$(id).hidden=id!==v});}
  document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.go)})});
  if(qs.has('paid')) $('paidNote').hidden=false;
+ if(qs.has('out')){ $('paidNote').textContent='You have logged out.'; $('paidNote').hidden=false; }
  function say(id,t,ok){var m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'err');}
  var errText=function(e){return (e&&e.message==='not_configured')?'Log in is not switched on yet. Please try again later.':(e&&e.message)||'Something went wrong. Please try again.'};
 

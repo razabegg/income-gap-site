@@ -84,17 +84,28 @@ footer p{font-size:14px;color:var(--mute);max-width:none}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 4px}}
 @media(prefers-reduced-motion:reduce){.stackbar div{transition:none}}
-.pdfbtn{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pdfbtn,.savebtn{background:var(--blue);color:#fff;border-color:var(--blue)}
 .pdfmsg:empty{display:none}
-@media print{.res{position:static}.btns,details:not([open]){display:none}body{background:#fff}}
+/* signed-in bar and saving */
+.acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 14px;font-size:15px;color:#dce6ff;margin:-8px 0 14px}
+.acct a,.acct button{color:#fff;font-weight:700}
+.acct button{all:unset;cursor:pointer;color:#fff;font-weight:700;border:2px solid #fff;border-radius:8px;padding:6px 14px;min-height:30px;display:inline-flex;align-items:center}
+.acct button:hover{background:rgba(255,255,255,.14)}.acct button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.save{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.save .row{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin:0}
+.save .btns{margin-top:0}
+.saveok{color:var(--teal)}.saveerr{color:var(--gap)}
+[hidden]{display:none!important}
+@media print{.res{position:static}.btns,.acct,.save,details:not([open]){display:none}body{background:#fff}}
 </style>
 </head>
 <body>
 <header class="band">
  <div class="wrap">
+  <nav class="acct" id="acct" hidden aria-label="Your account"><span>Signed in as <b id="acctEmail"></b></span><a href="profile.html">My saved reports</a><button type="button" class="logout">Log out</button></nav>
   <div class="brand"><svg viewBox="0 0 46 56" aria-hidden="true"><path d="M12 22v-7a11 11 0 0 1 22 0v7" fill="none" stroke="#fff" stroke-width="4"/><path d="M5 22h36v20c0 6-8 10-18 13C13 52 5 48 5 42z" fill="#fff"/><text x="23" y="45" text-anchor="middle" font-size="22" font-weight="800" fill="#1f4fd8" font-family="Montserrat,sans-serif" style="stroke:none">$</text></svg><div><b>RETIRE <strong>RICH</strong></b><span>with Carmen Hornberger</span></div></div>
   <h1>How big is your retirement income gap?</h1>
-  <p class="lede">Enter what you know. The answer updates as you type, in today's dollars, and nothing you enter leaves this page.</p>
+  <p class="lede">Enter what you know. The answer updates as you type, in today's dollars, and nothing leaves your browser unless you choose Save report.</p>
   <div class="by">A Retire Rich planning tool from Carmen Hornberger</div>
   <div class="btns"><a class="cta hb" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment with Carmen</a></div>
  </div>
@@ -164,6 +175,15 @@ footer p{font-size:14px;color:var(--mute);max-width:none}
    <div class="key" id="key"></div>
    <div class="btns"><button type="button" class="pdfbtn">Download my report (PDF)</button><a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment to go over your gap</a></div>
    <p class="note pdfmsg" role="status"></p>
+   <div class="save" id="saveBox" hidden>
+    <h3 id="saveT">Save this report</h3>
+    <p class="note" id="saveHint">Save these numbers to your account so you can open them again from <a href="profile.html">My saved reports</a>.</p>
+    <div class="row">
+     <div><label for="saveName">Report name</label><div class="in"><input id="saveName" type="text" maxlength="80" placeholder="e.g. Retire at 65"></div></div>
+     <div class="btns"><button type="button" id="saveBtn" class="savebtn">Save report</button><button type="button" id="saveNew" hidden>Save as new</button></div>
+    </div>
+    <p class="note" id="saveMsg" role="status"></p>
+   </div>
   </aside>
  </div>
 </section>
@@ -211,7 +231,7 @@ footer p{font-size:14px;color:var(--mute);max-width:none}
    <a class="cta" id="book" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment with Carmen</a>
    <button type="button" class="pdfbtn">Download my report (PDF)</button>
    <button type="button" id="copy">Copy my summary</button>
-   <button type="button" id="logout">Log out</button>
+   <button type="button" class="logout">Log out</button>
    <span class="toast" id="toast" role="status"></span>
   </div>
   <p class="note" style="margin-top:12px">Pick a date and time on Carmen's calendar: <a href="https://calendarcarmen.com/" target="_blank" rel="noopener" style="color:inherit">calendarcarmen.com</a></p>
@@ -372,6 +392,12 @@ document.querySelectorAll('.pdfbtn').forEach(b=>b.addEventListener('click',async
  }catch(e){say('The PDF could not be made in this browser. Use your browser\'s Print and choose Save as PDF.')}
  finally{btns.forEach(x=>{x.disabled=false})}
 }));
+// Used by the account script below to save and reopen reports.
+window.__igState={
+ inputs:()=>{const o={};ids.forEach(k=>o[k]=$(k).value);return o},
+ load:o=>{ids.forEach(k=>{if(o&&o[k]!=null)$(k).value=o[k]});render()},
+ results:()=>{const M=cur;return{yearGap:Math.round(M.yearGap),gapToday:Math.round(M.gapT),gapFuture:Math.round(M.gapF),monthly:M.monthly===null?null:Math.round(M.monthly),runOut:M.runOut,retireAge:M.R,planTo:M.L,goal:Math.round(M.G),claimAge:M.claimAge,finding:$('finding').textContent}}
+};
 render();
 }
 </script>
@@ -381,10 +407,44 @@ render();
 // Paid page: only signed-in buyers with a purchase get in.
 (function(){
  var back='login.html?next='+encodeURIComponent(location.pathname.split('/').pop());
+ var $=function(id){return document.getElementById(id)};
  IG.client().then(async function(sb){
   if(!(await IG.hasAccess(sb))) return location.replace(back);
+  var user=(await sb.auth.getSession()).data.session.user;
+  document.querySelectorAll('.logout').forEach(function(b){b.addEventListener('click',function(){IG.logOut(sb)})});
+  $('acctEmail').textContent=user.email||''; $('acct').hidden=false; $('saveBox').hidden=false;
+
+  // Saved reports: open one from ?report=<id>, save changes or save as new.
+  var openId=null, msg=function(t,ok){var m=$('saveMsg');m.textContent=t;m.className='note '+(ok?'saveok':'saveerr')};
+  function opened(row){
+   openId=row.id; $('saveName').value=row.name;
+   $('saveT').textContent='Saved report: '+row.name;
+   $('saveHint').textContent='You opened this from My saved reports. Change any numbers, then save the changes or save them as a new report.';
+   $('saveBtn').textContent='Save changes'; $('saveNew').hidden=false;
+  }
+  var want=new URLSearchParams(location.search).get('report');
+  if(want){
+   var r=await sb.from('saved_reports').select('id,name,inputs').eq('id',want).maybeSingle();
+   if(r.data){ window.__igState.load(r.data.inputs); opened(r.data); }
+   else msg('That saved report could not be found. It may have been deleted.');
+  }
   document.documentElement.classList.remove('locked');
-  var lo=document.getElementById('logout'); if(lo) lo.addEventListener('click',async function(){await sb.auth.signOut();location.replace('login.html');});
+
+  async function save(asNew){
+   var name=$('saveName').value.trim();
+   if(!name){ msg('Please give this report a name first.'); $('saveName').focus(); return; }
+   var row={name:name.slice(0,80),inputs:window.__igState.inputs(),results:window.__igState.results()};
+   $('saveBtn').disabled=$('saveNew').disabled=true; msg('Saving…',true);
+   var r=(openId&&!asNew)
+    ? await sb.from('saved_reports').update(row).eq('id',openId).select('id,name').single()
+    : await sb.from('saved_reports').insert(row).select('id,name').single();
+   $('saveBtn').disabled=$('saveNew').disabled=false;
+   if(r.error) return msg('Your report could not be saved. Please try again.');
+   opened(r.data); history.replaceState(null,'',location.pathname+'?report='+encodeURIComponent(r.data.id));
+   msg('Saved. You can open it any time from My saved reports.',true);
+  }
+  $('saveBtn').addEventListener('click',function(){save(false)});
+  $('saveNew').addEventListener('click',function(){save(true)});
  }).catch(function(){ location.replace(back); });
 })();
 </script>

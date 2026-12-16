@@ -14,5 +14,12 @@ window.IG = (function () {
     var r = await sb.from('purchases').select('id').limit(1);
     return !r.error && r.data && r.data.length > 0;
   }
-  return { client: client, hasAccess: hasAccess, REPORT: REPORT };
+  // Signs out and goes to the login page. Clears this browser's copy of the
+  // calculator inputs so the next person on a shared computer starts fresh.
+  async function logOut(sb) {
+    try { await sb.auth.signOut(); } catch (e) {}
+    try { localStorage.removeItem('retireRichGapInputs'); } catch (e) {}
+    location.replace('login.html?out=1');
+  }
+  return { client: client, hasAccess: hasAccess, logOut: logOut, REPORT: REPORT, PROFILE: 'profile.html' };
 })();
