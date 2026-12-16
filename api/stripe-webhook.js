@@ -6,6 +6,12 @@
 //   SUPABASE_SERVICE_ROLE_KEY    service role / secret key (server only)
 //   SITE_URL                     optional, default https://income-gap-site.vercel.app
 //   INCOME_GAP_PAYMENT_LINK_ID   optional plink_... ; if unset, any paid $199 USD checkout counts
+// Membership ($49/month, optional +$20 partner seat):
+//   STRIPE_MEMBERSHIP_PRICE_ID   optional price_... of the $49/month price; if unset, any $49/month USD price counts
+//   STRIPE_PARTNER_PRICE_ID      optional price_... of the $20/month partner seat; if unset, any $20/month USD price counts
+//   MEMBERSHIP_PAYMENT_LINK_ID   optional plink_... ; if unset, any paid $49 or $69 USD subscription checkout counts
+// Stripe events to send: checkout.session.completed, checkout.session.async_payment_succeeded,
+//   customer.subscription.created, customer.subscription.updated, customer.subscription.deleted
 const crypto = require('crypto');
 
 function rawBody(req) {
@@ -40,6 +46,83 @@ function isIncomeGapCheckout(s) {
   return s.amount_total === 19900 && String(s.currency).toLowerCase() === 'usd';
 }
 
+// ---------- Membership (subscriptions) ----------
+const SUB_EVENTS = ['customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted'];
+
+function priceMatches(price, envId, cents) {
+  if (!price) return false;
+  if (envId) return price.id === envId;
+  return price.unit_amount === cents && String(price.currency).toLowerCase() === 'usd' &&
+    price.recurring && price.recurring.interval === 'month' && (price.recurring.interval_count || 1) === 1;
+}
+
+// Reads a subscription object: is it the membership, and does it include the partner seat?
+function readSubscription(sub) {
+  const items = (sub.items && sub.items.data) || [];
+  const isMember = items.some(it => priceMatches(it.price, process.env.STRIPE_MEMBERSHIP_PRICE_ID, 4900));
+  const partner = items.some(it => priceMatches(it.price, process.env.STRIPE_PARTNER_PRICE_ID, 2000) && (it.quantity || 1) > 0);
+  // current_period_end lives on the subscription in older API versions and on each item in newer ones.
+  const ends = [sub.current_period_end].concat(items.map(it => it.current_period_end)).filter(Number.isFinite);
+  const end = ends.length ? new Date(Math.max(...ends) * 1000).toISOString() : null;
+  return { isMember, partner, end };
+}
+
+function isMembershipCheckout(s) {
+  if (s.mode !== 'subscription' || !s.subscription) return false;
+  if (!['paid', 'no_payment_required'].includes(s.payment_status)) return false;
+  const link = process.env.MEMBERSHIP_PAYMENT_LINK_ID;
+  if (link) return s.payment_link === link;
+  return [4900, 6900].includes(s.amount_total) && String(s.currency).toLowerCase() === 'usd';
+}
+
+async function upsertMembership(base, row) {
+  const r = await fetch(`${base.url}/rest/v1/memberships?on_conflict=stripe_subscription_id`, {
+    method: 'POST', headers: { ...base.H, Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ ...row, updated_at: new Date().toISOString() })
+  });
+  if (!r.ok) console.error('stripe-webhook: membership upsert failed', r.status, (await r.text()).slice(0, 300));
+  return r.ok;
+}
+
+async function invite(base, email, name, redirect) {
+  const inv = await fetch(`${base.url}/auth/v1/invite?redirect_to=${encodeURIComponent(redirect)}`, {
+    method: 'POST', headers: base.H, body: JSON.stringify({ email, data: { full_name: name } })
+  });
+  if (inv.ok) return { ok: true };
+  const txt = (await inv.text()).slice(0, 300);
+  if (inv.status === 422 || /already/i.test(txt)) return { ok: true, existing: true };
+  console.error('stripe-webhook: invite failed', inv.status, txt);
+  return { ok: false };
+}
+
+async function handleMembership(event, base, site, res) {
+  const o = event.data && event.data.object || {};
+  if (SUB_EVENTS.includes(event.type)) {
+    const { isMember, partner, end } = readSubscription(o);
+    if (!isMember) return res.status(200).json({ ignored: 'not the membership' });
+    const ok = await upsertMembership(base, {
+      stripe_subscription_id: o.id, stripe_customer_id: typeof o.customer === 'string' ? o.customer : (o.customer && o.customer.id) || null,
+      status: event.type === 'customer.subscription.deleted' ? 'canceled' : String(o.status || 'incomplete'),
+      partner_seat: partner, current_period_end: end, cancel_at_period_end: !!o.cancel_at_period_end, livemode: !!event.livemode
+    });
+    return ok ? res.status(200).json({ ok: true }) : res.status(500).end();
+  }
+  // checkout.session.completed for a subscription: record who it belongs to, then send the login email.
+  const email = String((o.customer_details && o.customer_details.email) || o.customer_email || '').trim().toLowerCase();
+  const name = (o.customer_details && o.customer_details.name) || null;
+  if (!email) return res.status(200).json({ ignored: 'no email' });
+  // Status 'active' here only fills a gap until the subscription event arrives with the real status;
+  // it is left out when updating a row that event already wrote.
+  const exists = await fetch(`${base.url}/rest/v1/memberships?stripe_subscription_id=eq.${encodeURIComponent(o.subscription)}&select=status`, { headers: base.H });
+  const known = exists.ok && (await exists.json()).length > 0;
+  const row = { stripe_subscription_id: o.subscription, email, name,
+    stripe_customer_id: typeof o.customer === 'string' ? o.customer : null, livemode: !!event.livemode };
+  if (!known) row.status = 'active';
+  if (!(await upsertMembership(base, row))) return res.status(500).end();
+  const inv = await invite(base, email, name, site + '/carmen/login.html?welcome=1&next=dashboard.html');
+  return inv.ok ? res.status(200).json({ ok: true, existing: !!inv.existing }) : res.status(500).end();
+}
+
 async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).end(); }
   const { STRIPE_WEBHOOK_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
@@ -50,10 +133,17 @@ async function handler(req, res) {
   }
   let event;
   try { event = JSON.parse(buf.toString('utf8')); } catch { return res.status(400).json({ error: 'bad json' }); }
-  if (!['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) {
+  const s = event.data && event.data.object || {};
+  // Membership: subscription events, and subscription checkouts.
+  const isCheckout = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type);
+  if (SUB_EVENTS.includes(event.type) || (isCheckout && isMembershipCheckout(s))) {
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) { console.error('stripe-webhook: Supabase not configured'); return res.status(500).end(); }
+    const H = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' };
+    return handleMembership(event, { url: SUPABASE_URL, H }, site, res);
+  }
+  if (!isCheckout) {
     return res.status(200).json({ ignored: event.type });
   }
-  const s = event.data && event.data.object || {};
   if (!isIncomeGapCheckout(s)) return res.status(200).json({ ignored: 'not the income gap check' });
   const email = String((s.customer_details && s.customer_details.email) || s.customer_email || '').trim().toLowerCase();
   const name = (s.customer_details && s.customer_details.name) || null;
@@ -84,3 +174,5 @@ async function handler(req, res) {
 module.exports = handler;
 module.exports.config = { api: { bodyParser: false } };
 module.exports._verify = verify;
+module.exports._readSubscription = readSubscription;
+module.exports._isMembershipCheckout = isMembershipCheckout;

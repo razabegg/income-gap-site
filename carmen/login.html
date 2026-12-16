@@ -73,7 +73,7 @@ main{background:linear-gradient(180deg,#eef4ff 0%,#fff 100%);min-height:70vh}
   <nav class="topnav">
    <a class="login" href="landing.html#register">Register</a>
    <a class="login" href="login.html">Log in</a>
-   <a class="cta up" href="landing.html#pricing">Upgrade</a>
+   <a class="cta up" href="membership.html">Upgrade</a>
    <a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book a call with Carmen</a>
   </nav>
  </div>
@@ -113,7 +113,7 @@ main{background:linear-gradient(180deg,#eef4ff 0%,#fff 100%);min-height:70vh}
     <div class="field"><label for="spPass">New password (at least 8 characters)</label><input id="spPass" type="password" autocomplete="new-password" minlength="8" required></div>
     <div class="field"><label for="spPass2">Type it again</label><input id="spPass2" type="password" autocomplete="new-password" minlength="8" required></div>
     <p class="msg" id="spMsg" role="alert"></p>
-    <button class="cta" type="submit">Save password and open my Income Gap Check</button>
+    <button class="cta" type="submit">Save password and continue</button>
    </form>
   </section>
  </div>
@@ -125,20 +125,24 @@ main{background:linear-gradient(180deg,#eef4ff 0%,#fff 100%);min-height:70vh}
 (function(){
  var hash=location.hash, qs=new URLSearchParams(location.search);
  var linkType=(hash.match(/[#&]type=([a-z_]+)/)||[])[1]||'';
- var next=qs.get('next'); if(!next||!/^[\w.-]+\.html$/.test(next)) next=IG.REPORT;
+ var next=qs.get('next'); if(!next||!/^[\w.-]+\.html$/.test(next)) next=null;
  var $=function(id){return document.getElementById(id)};
  function show(v){['vSignin','vForgot','vSet'].forEach(function(id){$(id).hidden=id!==v});}
  document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.go)})});
  if(qs.has('paid')) $('paidNote').hidden=false;
+ if(qs.has('member')){ $('paidNote').textContent='Welcome to the membership! If you are new here, we\'ve emailed you a link to set your password (check your spam folder too). Already have a login? Log in below.'; $('paidNote').hidden=false; }
  if(qs.has('out')){ $('paidNote').textContent='You have logged out.'; $('paidNote').hidden=false; }
  function say(id,t,ok){var m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'err');}
  var errText=function(e){return (e&&e.message==='not_configured')?'Log in is not switched on yet. Please try again later.':(e&&e.message)||'Something went wrong. Please try again.'};
 
  IG.client().then(async function(sb){
   async function enter(){
-   if(await IG.hasAccess(sb)) { location.replace(next); return; }
+   // Members (and partners) land on the dashboard; $199 buyers on the calculator.
+   var m=await IG.membership(sb);
+   if(m.member) { location.replace(next||IG.DASHBOARD); return; }
+   if(await IG.hasPurchase(sb)) { location.replace(next||IG.REPORT); return; }
    await sb.auth.signOut();
-   show('vSignin'); say('siMsg','We could not find an Income Gap Check purchase for this email. Use the email you paid with, or get the check first.');
+   show('vSignin'); say('siMsg','We could not find a purchase or membership for this email. Use the email you paid with, or get the check first.');
   }
   if(linkType==='invite'||linkType==='recovery'){
    show('vSet');
