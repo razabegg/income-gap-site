@@ -1,0 +1,12 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/carmen/free.html", "permanent": false },
+    { "source": "/index.html", "destination": "/carmen/free.html", "permanent": false },
+    { "source": "/carmen", "destination": "/carmen/free.html", "permanent": false },
+    { "source": "/carmen/", "destination": "/carmen/free.html", "permanent": false },
+    { "source": "/carmen/index.html", "destination": "/carmen/free.html", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/carmen/my-report-(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ]
+}
