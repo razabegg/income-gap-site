@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.className+=" locked"</script>
+<style>html.locked body{visibility:hidden}</style>
 <title>Retire Rich Income Gap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -209,6 +211,7 @@ footer p{font-size:14px;color:var(--mute);max-width:none}
    <a class="cta" id="book" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book an appointment with Carmen</a>
    <button type="button" class="pdfbtn">Download my report (PDF)</button>
    <button type="button" id="copy">Copy my summary</button>
+   <button type="button" id="logout">Log out</button>
    <span class="toast" id="toast" role="status"></span>
   </div>
   <p class="note" style="margin-top:12px">Pick a date and time on Carmen's calendar: <a href="https://calendarcarmen.com/" target="_blank" rel="noopener" style="color:inherit">calendarcarmen.com</a></p>
@@ -371,6 +374,19 @@ document.querySelectorAll('.pdfbtn').forEach(b=>b.addEventListener('click',async
 }));
 render();
 }
+</script>
+<script src="vendor/supabase.js"></script>
+<script src="auth.js"></script>
+<script>
+// Paid page: only signed-in buyers with a purchase get in.
+(function(){
+ var back='login.html?next='+encodeURIComponent(location.pathname.split('/').pop());
+ IG.client().then(async function(sb){
+  if(!(await IG.hasAccess(sb))) return location.replace(back);
+  document.documentElement.classList.remove('locked');
+  var lo=document.getElementById('logout'); if(lo) lo.addEventListener('click',async function(){await sb.auth.signOut();location.replace('login.html');});
+ }).catch(function(){ location.replace(back); });
+})();
 </script>
 </body>
 </html>
