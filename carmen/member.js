@@ -198,22 +198,45 @@
     return a.slice(0, 3);
   }
 
-  // A weekly calendar reminder (.ics) for the check-in, Sundays at 6 PM local time.
-  function reminderIcs(url) {
-    var d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
-    var dt = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T180000';
-    var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  // Weekly check-in reminder at a day and time the member picks (local time).
+  // day: 0 = Sunday ... 6 = Saturday; time: 'HH:MM'. Starts on the next such day.
+  var DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  var TITLE = 'Retire Rich weekly check-in (2 minutes)';
+  function firstReminder(day, time) {
+    var hm = String(time || '18:00').split(':'), d = new Date();
+    d.setHours(+hm[0] || 0, +hm[1] || 0, 0, 0);
+    var add = ((+day - d.getDay()) + 7) % 7; if (add === 0 && d < new Date()) add = 7;
+    d.setDate(d.getDate() + add); return d;
+  }
+  function local(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00'; }
+  function details(url) { return 'Log what you saved this week and keep your streak going: ' + url; }
+  function reminderIcs(url, day, time) {
+    var s = firstReminder(day == null ? 0 : day, time), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Retire Rich//Membership//EN', 'BEGIN:VEVENT',
-      'UID:weekly-checkin-' + stamp + '@retire-rich', 'DTSTAMP:' + stamp, 'DTSTART:' + dt, 'DURATION:PT10M',
-      'RRULE:FREQ=WEEKLY;BYDAY=SU', 'SUMMARY:Retire Rich weekly check-in (2 minutes)',
-      'DESCRIPTION:Log what you saved this week and keep your streak going: ' + url, 'URL:' + url,
+      'UID:weekly-checkin-' + stamp + '@retire-rich', 'DTSTAMP:' + stamp, 'DTSTART:' + local(s), 'DURATION:PT10M',
+      'RRULE:FREQ=WEEKLY;BYDAY=' + DAYS[s.getDay()], 'SUMMARY:' + TITLE,
+      'DESCRIPTION:' + details(url), 'URL:' + url,
       'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:Weekly check-in', 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  }
+  // Google Calendar: a repeating weekly event in the member's own time zone.
+  function googleReminderUrl(url, day, time) {
+    var s = firstReminder(day, time), e = new Date(s.getTime() + 10 * 60000), tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (x) {}
+    var q = new URLSearchParams({ action: 'TEMPLATE', text: TITLE, dates: local(s) + '/' + local(e), details: details(url), recur: 'RRULE:FREQ=WEEKLY;BYDAY=' + DAYS[s.getDay()] });
+    if (tz) q.set('ctz', tz);
+    return 'https://calendar.google.com/calendar/render?' + q.toString();
+  }
+  // Outlook / Microsoft 365: its add-event link can't set a repeat, so the member picks "Repeat: weekly".
+  function outlookReminderUrl(url, day, time, work) {
+    var s = firstReminder(day, time), e = new Date(s.getTime() + 10 * 60000);
+    var q = new URLSearchParams({ path: '/calendar/action/compose', rru: 'addevent', subject: TITLE, body: details(url), startdt: s.toISOString(), enddt: e.toISOString() });
+    return (work ? 'https://outlook.office.com' : 'https://outlook.live.com') + '/calendar/0/deeplink/compose?' + q.toString();
   }
 
   var api = { DEFAULTS: DEFAULTS, inputs: inputs, gap: gap, survivor: survivor, ssFactor: ssFactor,
     ymd: ymd, parse: parse, weekStart: weekStart, monthStart: monthStart, addWeeks: addWeeks, addMonths: addMonths,
     streak: streak, nextMilestone: nextMilestone, MILESTONES: MILESTONES, payoff: payoff, paymentFor: paymentFor,
-    LESSONS: LESSONS, lessonsFor: lessonsFor, lessonOfWeek: lessonOfWeek, tipOfWeek: tipOfWeek, actions: actions, reminderIcs: reminderIcs };
+    LESSONS: LESSONS, lessonsFor: lessonsFor, lessonOfWeek: lessonOfWeek, tipOfWeek: tipOfWeek, actions: actions, reminderIcs: reminderIcs, googleReminderUrl: googleReminderUrl, outlookReminderUrl: outlookReminderUrl, firstReminder: firstReminder };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.MB = api;
 })(this);

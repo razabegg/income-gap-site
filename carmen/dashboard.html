@@ -210,12 +210,12 @@ function gapWith(bal){var x=Object.assign({},S.goal||{},bal);return MB.gap(x,cou
 // ---------- routing ----------
 var VIEWS={home:home,checkin:checkin,month:month,expenses:expenses,debts:debts,learn:learn,household:household,goal:goalForm};
 function route(){
- var v=(location.hash||'#home').slice(1); if(!VIEWS[v]) v='home';
+ var v=(location.hash||'#home').slice(1), focus=null; if(v==='remind'){v='household';focus='remind'} if(!VIEWS[v]) v='home';
  if(!S.goal) v='goal';
  $$('[data-view]').forEach(function(s){s.hidden=s.dataset.view!==v});
  $$('.tabs a').forEach(function(a){ if(a.getAttribute('href')==='#'+v||(v==='goal'&&a.getAttribute('href')==='#household')) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
  VIEWS[v]($('[data-view="'+v+'"]'));
- window.scrollTo(0,0);
+ var f=focus&&document.getElementById(focus); if(f&&v==='household') f.scrollIntoView(); else window.scrollTo(0,0);
 }
 function go(v){ if(location.hash==='#'+v) route(); else location.hash=v; }
 
@@ -243,7 +243,7 @@ function home(el){
   '<div class="panel"><p class="lab">This week</p>'+(c.mine?
     '<p class="big g">Done</p><p class="small">You saved '+money(c.mine.saved)+(+c.mine.debt_paid?' and paid '+money(c.mine.debt_paid)+' off debt':'')+'.</p><div class="btns" style="margin-top:8px"><a class="ghost" href="#checkin">Edit check-in</a></div>':
     '<p class="big b">2 minutes</p><p class="small">Log what you saved this week'+(st.current?' to keep your '+st.current+'-week streak':'')+'.</p><div class="btns" style="margin-top:8px"><a class="cta" href="#checkin">Do my weekly check-in</a></div>')+
-   '<p class="small" style="margin-top:10px"><button type="button" class="link" id="ics">Add a weekly reminder to my calendar</button></p></div>'+
+   '<p class="small" style="margin-top:10px"><a href="#remind" id="ics">Add a weekly reminder to my calendar</a></p></div>'+
   '<div class="panel"><p class="lab">'+monthName(c.month)+'</p><div class="kpis" style="grid-template-columns:1fr 1fr">'+
     '<div class="kpi"><b>'+money(c.monthSaved)+'</b><span>saved of '+money(c.monthTarget)+' target</span></div>'+
     '<div class="kpi"><b>'+money(mExp)+'</b><span>expenses logged</span></div></div>'+
@@ -256,12 +256,30 @@ function home(el){
     '<p class="big g">None listed</p><p class="small">Have a credit card or loan? <a href="#debts">Add it</a> to get a payoff plan.</p>')+'</div>'+
   (L?'<div class="panel wide lesson"><p class="lab">This week\'s lesson</p><h3>'+esc(L.title)+'</h3><p>'+esc(L.text)+'</p><p class="small" style="margin-top:8px"><a href="#learn">More lessons</a></p></div>':'')+
  '</div>';
- $('#ics').addEventListener('click',downloadIcs);
 }
-function downloadIcs(){
- var blob=new Blob([MB.reminderIcs(location.origin+location.pathname+'#checkin')],{type:'text/calendar'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='retire-rich-weekly-checkin.ics';document.body.appendChild(a);a.click();
- setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+// Weekly reminder: the member picks a day and time, then adds it to Google, Outlook, or any calendar (.ics).
+var DAYNAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function reminderPrefs(){try{var p=JSON.parse(localStorage.getItem('rrReminder')||'null');if(p&&p.day!=null&&p.time)return p}catch(e){}return {day:0,time:'18:00'}}
+function reminderPanel(){
+ var p=reminderPrefs(), times='';
+ for(var h=6;h<=21;h++)for(var m=0;m<60;m+=30){var v=(h<10?'0':'')+h+':'+(m?'30':'00');times+='<option value="'+v+'"'+(v===p.time?' selected':'')+'>'+((h%12)||12)+':'+(m?'30':'00')+(h<12?' AM':' PM')+'</option>'}
+ return '<div class="panel" id="remind"><h2>Weekly check-in reminder</h2><p>Pick a time that works for you, then add it to your calendar. It repeats every week.</p>'+
+  '<div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">'+
+   '<div class="field"><label for="rDay">Day</label><select id="rDay">'+DAYNAMES.map(function(d,i){return '<option value="'+i+'"'+(i===+p.day?' selected':'')+'>'+d+'</option>'}).join('')+'</select></div>'+
+   '<div class="field"><label for="rTime">Time</label><select id="rTime">'+times+'</select></div></div>'+
+  '<div class="btns" style="margin-top:4px"><a class="ghost" id="rGoogle" target="_blank" rel="noopener">Google Calendar</a><a class="ghost" id="rOutlook" target="_blank" rel="noopener">Outlook.com</a><a class="ghost" id="rO365" target="_blank" rel="noopener">Microsoft 365 (work)</a><button type="button" class="ghost" id="rIcs">Apple or other calendar</button></div>'+
+  '<p class="small" style="margin-top:10px">Google Calendar and the Apple/other download repeat weekly on their own. In Outlook, set <b>Repeat: weekly</b> before you save.</p></div>';
+}
+function wireReminder(){
+ var url=location.origin+location.pathname+'#checkin';
+ function upd(){var d=+$('#rDay').value,t=$('#rTime').value;try{localStorage.setItem('rrReminder',JSON.stringify({day:d,time:t}))}catch(e){}
+  $('#rGoogle').href=MB.googleReminderUrl(url,d,t);$('#rOutlook').href=MB.outlookReminderUrl(url,d,t,false);$('#rO365').href=MB.outlookReminderUrl(url,d,t,true);}
+ $('#rDay').addEventListener('change',upd);$('#rTime').addEventListener('change',upd);upd();
+ $('#rIcs').addEventListener('click',function(){
+  var blob=new Blob([MB.reminderIcs(url,+$('#rDay').value,$('#rTime').value)],{type:'text/calendar'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='retire-rich-weekly-checkin.ics';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+ });
 }
 
 // ---------- Weekly check-in ----------
@@ -483,10 +501,10 @@ function household(el){
    '<p style="margin-top:12px">The survivor keeps the larger Social Security check, so about <b>'+money(surv.ssLost)+'</b> a year of Social Security stops. If the survivor needs '+c.x.survGoal+'% of today\'s goal ('+money(surv.goalSurv)+'), lifetime income covers '+pct(Math.min(1,surv.worst/surv.goalSurv))+' of it in the harder case; savings would need to cover the rest.</p>'+
    '<p class="small">Assumes pensions pay '+c.x.penSurv+'% to a survivor. Change these in your goal.</p></div>':'')+
  '<div class="panel"><h2>Your name</h2><form id="fName" novalidate><div class="field"><label for="dn">Shown to your partner</label><input id="dn" maxlength="40" value="'+esc(me.display_name||'')+'"></div><button class="ghost" type="submit">Save</button><p class="msg" id="dnMsg" role="status"></p></form></div>'+
- '<div class="panel"><h2>Reminders and billing</h2><p><button type="button" class="link" id="ics2">Add a weekly check-in reminder to my calendar</button></p>'+
-  '<p class="small">'+(BILLING_URL?'<a href="'+esc(BILLING_URL)+'" target="_blank" rel="noopener">Manage or cancel my membership</a>':'To change or cancel your membership, reply to your Stripe receipt email or contact Carmen.')+'</p></div>'+
+ reminderPanel()+
+ (BILLING_URL?'<div class="panel"><h2>Billing</h2><p><a href="'+esc(BILLING_URL)+'" target="_blank" rel="noopener">Manage or cancel my membership</a></p></div>':'')+
  '</div>';
- $('#ics2').addEventListener('click',downloadIcs);
+ wireReminder();
  $('#fName').addEventListener('submit',async function(e){e.preventDefault();var r=await S.sb.from('household_members').update({display_name:$('#dn').value.trim().slice(0,40)||null}).eq('id',me.id).select('id,user_id,email,role,display_name').single();if(r.error)return say($('#dnMsg'),'Could not save. Please try again.');S.members=S.members.map(function(m){return m.id===me.id?r.data:m});say($('#dnMsg'),'Saved.',true)});
  var inv=$('#fInv'); if(inv) inv.addEventListener('submit',async function(e){e.preventDefault();
   var m=$('#invMsg'),email=$('#invEmail').value.trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(m,'Please enter a valid email.');
