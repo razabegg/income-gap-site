@@ -237,6 +237,7 @@ function home(el){
   '<div class="panel"><p class="lab">On track</p><p class="big '+(g.onTrack>=1?'g':'b')+'">'+pct(g.onTrack)+'</p><div class="meter'+(g.onTrack<.5?' o':'')+'"><i style="width:'+Math.max(2,g.onTrack*100)+'%"></i></div>'+
    (g.gapToday>1?'<p class="small">Gap: <b>'+money(g.gapToday)+'</b> more needed by retirement (today\'s dollars)'+(g.runOut?'. On these numbers savings could run short at age <b>'+g.runOut+'</b>.':'.')+'</p>':'<p class="small ok">On these numbers your savings cover your goal for life.</p>')+
    (moved!==null&&Math.abs(moved)>=1?'<p class="small">'+(moved>0?'<span class="ok">Your gap shrank '+money(moved)+'</span>':'<span class="bad">Your gap grew '+money(-moved)+'</span>')+' since last month\'s review.</p>':'')+
+   (g.gapToday>1?'<div class="btns" style="margin-top:10px"><a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book a review with Carmen</a></div>':'')+
   '</div>'+
   '<div class="panel"><p class="lab">Check-in streak</p><p class="big g">'+st.current+' week'+(st.current===1?'':'s')+'</p><div class="weeks" aria-label="Last 12 weeks">'+cells+'</div>'+
    '<p class="small">'+(next?(next-st.current)+' more to reach '+next+' weeks. ':'')+'Best: '+st.best+'. '+(c.couple?'Either of you checking in counts.':'')+'</p></div>'+
