@@ -31,6 +31,6 @@ After a paid checkout the webhook records the purchase and Supabase emails an in
 1. Run `supabase/schema.sql` again (adds `memberships`, `households`, `household_members`, `goals`, `checkins`, `monthly_reviews`, `expenses`, `debts`, and the `member_home()` function; drops nothing).
 2. Stripe: on the existing webhook endpoint, also send `customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted`. The membership Payment Link redirects to `/carmen/login.html?member=1`.
 3. Vercel env vars (optional but recommended): `STRIPE_MEMBERSHIP_PRICE_ID` (the $49 price), `STRIPE_PARTNER_PRICE_ID` (the $20 price), `MEMBERSHIP_PAYMENT_LINK_ID`. Without them the webhook recognises the membership by amount ($49 or $69 a month, USD).
-4. Before going live, swap the test Payment Link in `carmen/membership.html` for the live one, and paste a Stripe customer portal link into `BILLING_URL` in `carmen/dashboard.html`.
+4. Before going live, swap the test Payment Link in `carmen/membership.html` for the live one, and, if you want a billing panel on the dashboard, paste a Stripe customer portal link into `BILLING_URL` in `carmen/dashboard.html` (no billing panel shows while it is empty).
 
 A membership checkout records the subscription and sends the same Supabase invite email as the $199 check. Subscription events keep the status current; access lasts while the status is active, trialing or past_due. Row level security limits every member table to people in a paid household (`can_use_household()`).
