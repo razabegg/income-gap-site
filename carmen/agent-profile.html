@@ -30,6 +30,18 @@
 .side h2{font-size:20px;margin:0 0 10px}
 .side p{margin:0 0 8px}
 .wide{max-width:none}
+button.go{cursor:pointer;font-family:inherit}
+button.go[disabled]{opacity:.6;cursor:wait}
+.go:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.coach{background:var(--card);border:1px solid var(--rule);border-left:6px solid var(--cta);border-radius:14px;padding:22px 24px;margin:28px 0 8px;scroll-margin-top:20px}
+.coach h2{margin-top:0}
+.price{font-size:18px;margin:6px 0 10px}
+.price b{font-size:34px;font-weight:800;color:var(--ink);margin-right:6px}
+.price span{color:var(--mute);font-weight:600}
+.small{font-size:15px;color:var(--mute)}
+.msg{font-size:16px;font-weight:600;min-height:1.2em;margin:10px 0 0}.msg.err{color:var(--gap)}
+.paid{background:#fff;border:2px solid var(--green);border-radius:12px;padding:16px 18px;margin:12px 0}
+[hidden]{display:none!important}
 @media (max-width:860px){.prof{grid-template-columns:minmax(0,1fr)}.photo{max-width:300px}}
 @media (max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}.facts dd{margin-bottom:8px}}
 </style>
@@ -44,7 +56,7 @@
   <nav class="topnav">
    <a class="login" href="landing.html">Home</a>
    <a class="login" href="login.html">Log in</a>
-   <a class="cta" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book a call with Carmen</a>
+   <a class="cta" href="#coaching">Book 1-on-1 coaching</a>
   </nav>
  </div>
 </div>
@@ -62,7 +74,7 @@
     <li>Top Producer, US &amp; Canada, April and May 2022</li>
    </ul>
    <div class="btns">
-    <a class="go" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book a free call</a>
+    <a class="go" href="#coaching">Book a One-on-One Coaching Session with Carmen</a>
     <a class="alt" href="free.html">See a free income gap example</a>
    </div>
   </div>
@@ -73,6 +85,23 @@
 <main>
  <div class="wrap prof">
   <div class="doc">
+
+   <section class="coach" id="coaching" aria-labelledby="coach-h">
+    <span class="kicker">One-on-one coaching</span>
+    <h2 id="coach-h">Book a one-on-one coaching session with Carmen</h2>
+    <p>A private session with Carmen to go through your retirement income, how your savings will be taxed, and the options that fit your family.</p>
+    <p class="price"><b>$499</b> <span>one-time payment</span></p>
+    <p class="small"><span class="ph">[PLACEHOLDER: what the session includes, for example length, video or phone, and any follow-up]</span></p>
+    <div class="btns" id="coach-pay-wrap">
+     <button type="button" class="go" id="coach-pay">Pay $499 and book my session</button>
+    </div>
+    <p class="msg" id="coach-msg" role="status"></p>
+    <div class="paid" id="coach-paid" hidden>
+     <p><b>Thank you, your payment went through.</b> Now pick a time for your session with Carmen.</p>
+     <div class="btns"><a class="go" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Pick my session time</a></div>
+    </div>
+    <p class="small">Secure card payment through Stripe. The session is education and planning, not investment, tax or legal advice. <span class="ph">[PLACEHOLDER: refund and rescheduling policy for coaching sessions]</span></p>
+   </section>
 
    <h2>Carmen's story</h2>
    <p>Carmen spent years inside the financial industry, working in IT, investment banking and brokerage services at a Fortune 50 financial services company in St. Louis. When she was laid off in 2018, she had already seen how little most savers are told about what their retirement plans really cost and where their limits are.</p>
@@ -137,7 +166,7 @@
    <p><b>Phone:</b> <a href="tel:+18772719883">1 (877) 271-9883</a></p>
    <p><b>Email:</b> <a href="mailto:info@benefitstogo.net">info@benefitstogo.net</a></p>
    <p><b>Website:</b> <a href="https://benefitstogo.net/" target="_blank" rel="noopener">benefitstogo.net</a></p>
-   <p><b>Book a call:</b> <a href="https://calendarcarmen.com/" target="_blank" rel="noopener">calendarcarmen.com</a></p>
+   <p><b>Coaching:</b> <a href="#coaching">One-on-one session, $499</a></p>
    <p><b>Office:</b> <span class="ph">[PLACEHOLDER: office address, or "virtual appointments"]</span></p>
    <p><b>Hours:</b> Monday to Friday, 9 am to 5 pm</p>
    <p><b>Follow:</b> <a href="https://www.facebook.com/BenefitsToGo" target="_blank" rel="noopener">Facebook</a> · <a href="https://twitter.com/Benefits_To_Go" target="_blank" rel="noopener">X</a> · <a href="https://www.instagram.com/benefitstogo" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.linkedin.com/company/benefits-to-go" target="_blank" rel="noopener">LinkedIn</a></p>
@@ -152,5 +181,23 @@
   <p class="legal-links"><a href="agent-profile.html">Agent profile</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="disclosures.html">Disclosures</a></p>
  </div>
 </footer>
+<script>
+(function(){
+ var btn=document.getElementById('coach-pay'),msg=document.getElementById('coach-msg');
+ var q=new URLSearchParams(location.search).get('coaching');
+ if(q==='paid'){document.getElementById('coach-paid').hidden=false;document.getElementById('coach-pay-wrap').hidden=true;}
+ else if(q==='cancelled'){msg.textContent='Payment was cancelled. You have not been charged.';}
+ btn.addEventListener('click',function(){
+  btn.disabled=true;msg.className='msg';msg.textContent='Taking you to secure checkout...';
+  fetch('/api/coaching-checkout',{method:'POST'}).then(function(r){return r.json().catch(function(){return {}})}).then(function(d){
+   if(d&&d.ok&&d.url){location.href=d.url;return}
+   throw new Error(d&&d.error||'error');
+  }).catch(function(){
+   btn.disabled=false;msg.className='msg err';
+   msg.innerHTML='Online payment isn\u2019t available right now. Please call <a href="tel:+18772719883">1 (877) 271-9883</a> to book your session.';
+  });
+ });
+})();
+</script>
 </body>
 </html>
