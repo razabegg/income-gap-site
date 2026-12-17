@@ -89,6 +89,75 @@
   var MILESTONES = [4, 12, 26, 52, 104];
   function nextMilestone(n) { for (var j = 0; j < MILESTONES.length; j++) if (MILESTONES[j] > n) return MILESTONES[j]; return null; }
 
+  // ---------- Couple scoreboard ----------
+  // Friendly points between partners, from their own weekly check-ins. Points reward habits,
+  // not dollar amounts: each person is measured against their own share of the weekly target.
+  var POINTS = { checkin: 10, share: 10, debt: 5, streak: 5 };
+  var GAME = { treat: '', period: 'month', who: 'winner', split: 50, done: {} };
+  function game(g) {
+    var o = Object.assign({}, GAME, (g && g.game) || {});
+    o.period = o.period === 'week' ? 'week' : 'month';
+    o.who = o.who === 'loser' ? 'loser' : 'winner';
+    o.split = clamp(Math.round(num(o.split, 50) / 10) * 10, 10, 90);
+    o.done = o.done && typeof o.done === 'object' ? o.done : {};
+    o.treat = String(o.treat || '').slice(0, 80);
+    return o;
+  }
+  // Points for one person's check-in. prevDone: they also checked in the week before.
+  function weekPoints(c, share, prevDone) {
+    var out = { points: 0, hits: [] };
+    if (!c) return out;
+    var add = function (k) { out.points += POINTS[k]; out.hits.push(k); };
+    add('checkin');
+    if (share > 0 ? num(c.saved) >= share - 0.005 : num(c.saved) > 0) add('share');
+    if (num(c.debt_paid) > 0) add('debt');
+    if (prevDone) add('streak');
+    return out;
+  }
+  // The period (week or month) that a date falls in: { start, end } as YYYY-MM-DD, end exclusive.
+  function period(kind, d) {
+    if (kind === 'week') { var w = weekStart(d); return { start: w, end: addWeeks(w, 1) }; }
+    var m = monthStart(d); return { start: m, end: addMonths(m, 1) };
+  }
+  function prevPeriod(kind, p) { return kind === 'week' ? { start: addWeeks(p.start, -1), end: p.start } : { start: addMonths(p.start, -1), end: p.start }; }
+  // Scores for each player over weeks starting in [p.start, p.end).
+  // players: [{ id, share }] where share is that person's weekly saving target.
+  function score(checkins, players, p) {
+    var by = {};
+    (checkins || []).forEach(function (c) { by[c.user_id + '|' + c.week_start] = c; });
+    var res = {};
+    players.forEach(function (pl) {
+      var r = { id: pl.id, points: 0, hits: 0, weeks: 0, checkins: 0, saved: 0 };
+      for (var w = weekStart(parse(p.start)); w < p.end; w = addWeeks(w, 1)) {
+        if (w < p.start) continue;
+        r.weeks++;
+        var c = by[pl.id + '|' + w], wp = weekPoints(c, pl.share, !!by[pl.id + '|' + addWeeks(w, -1)]);
+        r.points += wp.points; r.hits += wp.hits.length;
+        if (c) { r.checkins++; r.saved += num(c.saved); }
+      }
+      res[pl.id] = r;
+    });
+    var a = res[players[0].id], b = players[1] ? res[players[1].id] : null;
+    var leader = !b || a.points === b.points ? null : (a.points > b.points ? a.id : b.id);
+    return { start: p.start, end: p.end, players: res, leader: leader, lead: b ? Math.abs(a.points - b.points) : 0,
+      played: a.checkins + (b ? b.checkins : 0) > 0 };
+  }
+  // Results for the current period, the last finished one, and a record of wins over recent ones.
+  function scoreboard(checkins, players, kind, today, back) {
+    today = today || new Date(); back = back || 6;
+    var cur = period(kind, today), now = score(checkins, players, cur), list = [], wins = {}, p = cur;
+    players.forEach(function (pl) { wins[pl.id] = 0; }); wins.tie = 0;
+    for (var k = 0; k < back; k++) {
+      p = prevPeriod(kind, p);
+      var s = score(checkins, players, p);
+      if (!s.played) continue;
+      list.push(s); if (s.leader) wins[s.leader]++; else wins.tie++;
+    }
+    var weeksLeft = 0;
+    for (var w = addWeeks(weekStart(today), 1); w < cur.end; w = addWeeks(w, 1)) weeksLeft++;
+    return { now: now, last: list[0] && list[0].start === prevPeriod(kind, cur).start ? list[0] : null, history: list, wins: wins, weeksLeft: weeksLeft };
+  }
+
   // ---------- Debt payoff ----------
   // Pays every minimum, then puts the extra on one debt at a time:
   // 'avalanche' = highest rate first (least interest), 'snowball' = smallest balance first.
@@ -249,6 +318,7 @@
   var api = { DEFAULTS: DEFAULTS, inputs: inputs, gap: gap, survivor: survivor, ssFactor: ssFactor,
     ymd: ymd, parse: parse, weekStart: weekStart, monthStart: monthStart, addWeeks: addWeeks, addMonths: addMonths,
     streak: streak, nextMilestone: nextMilestone, MILESTONES: MILESTONES, payoff: payoff, paymentFor: paymentFor,
+    POINTS: POINTS, game: game, weekPoints: weekPoints, period: period, prevPeriod: prevPeriod, score: score, scoreboard: scoreboard,
     LESSONS: LESSONS, lessonsFor: lessonsFor, lessonOfWeek: lessonOfWeek, tipOfWeek: tipOfWeek, actions: actions, reminderIcs: reminderIcs, googleReminderUrl: googleReminderUrl, outlookReminderUrl: outlookReminderUrl, firstReminder: firstReminder, googleEvent: googleEvent };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.MB = api;
 })(this);
