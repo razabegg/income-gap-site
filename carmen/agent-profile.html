@@ -107,6 +107,7 @@ button.go[disabled]{opacity:.6;cursor:wait}
     <p class="msg" id="coach-msg" role="status"></p>
     <div class="paid" id="coach-paid" hidden>
      <p><b>Thank you, your payment went through.</b> Now pick a time for your session with Carmen.</p>
+     <p class="small" id="coach-open">Opening Carmen's booking page in a few seconds. We've also emailed you the booking link.</p>
      <div class="btns"><a class="go" href="https://calendarcarmen.com/" target="_blank" rel="noopener">Pick my session time</a></div>
     </div>
     <p class="small">Secure card payment through Stripe. The session is education and planning, not investment, tax or legal advice. Need to change your time? Please reschedule at least 24 hours before your appointment. Coaching sessions are non-refundable.</p>
@@ -194,7 +195,9 @@ button.go[disabled]{opacity:.6;cursor:wait}
 (function(){
  var btn=document.getElementById('coach-pay'),msg=document.getElementById('coach-msg');
  var q=new URLSearchParams(location.search).get('coaching');
- if(q==='paid'){document.getElementById('coach-paid').hidden=false;document.getElementById('coach-pay-wrap').hidden=true;}
+ if(q==='paid'){document.getElementById('coach-paid').hidden=false;document.getElementById('coach-pay-wrap').hidden=true;
+  document.getElementById('coaching').scrollIntoView();
+  setTimeout(function(){location.href='https://calendarcarmen.com/'},4000);}
  else if(q==='cancelled'){msg.textContent='Payment was cancelled. You have not been charged.';}
  btn.addEventListener('click',function(){
   btn.disabled=true;msg.className='msg';msg.textContent='Taking you to secure checkout...';

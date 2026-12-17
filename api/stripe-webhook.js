@@ -10,6 +10,10 @@
 //   STRIPE_MEMBERSHIP_PRICE_ID   optional price_... of the $49/month price; if unset, any $49/month USD price counts
 //   STRIPE_PARTNER_PRICE_ID      optional price_... of the $20/month partner seat; if unset, any $20/month USD price counts
 //   MEMBERSHIP_PAYMENT_LINK_ID   optional plink_... ; if unset, any paid $49 or $69 USD subscription checkout counts
+// One-on-one coaching ($499 one-time, from /api/coaching-checkout, metadata.product=coaching_session):
+//   the buyer is sent to GoHighLevel with the tag "coaching-paid" (same GHL_WEBHOOK_URL or
+//   GHL_TOKEN + GHL_LOCATION_ID as api/optin.js). A GHL workflow on that tag emails the booking link.
+//   COACHING_BOOKING_URL         optional, default https://calendarcarmen.com/
 // Stripe events to send: checkout.session.completed, checkout.session.async_payment_succeeded,
 //   customer.subscription.created, customer.subscription.updated, customer.subscription.deleted
 const crypto = require('crypto');
@@ -123,6 +127,37 @@ async function handleMembership(event, base, site, res) {
   return inv.ok ? res.status(200).json({ ok: true, existing: !!inv.existing }) : res.status(500).end();
 }
 
+// ---------- Coaching session (one-time) ----------
+function isCoachingCheckout(s) {
+  return s.mode === 'payment' && s.payment_status === 'paid' && !!s.metadata && s.metadata.product === 'coaching_session';
+}
+
+async function sendCoachingToGhl(s) {
+  const email = String((s.customer_details && s.customer_details.email) || s.customer_email || '').trim().toLowerCase();
+  if (!email) return { ok: true, ignored: 'no email' };
+  const fullName = String((s.customer_details && s.customer_details.name) || '').trim();
+  const firstName = fullName.split(/\s+/)[0] || '';
+  const booking = process.env.COACHING_BOOKING_URL || 'https://calendarcarmen.com/';
+  const tags = ['coaching-paid'];
+  const source = 'Coaching session checkout';
+  const { GHL_WEBHOOK_URL, GHL_TOKEN, GHL_LOCATION_ID } = process.env;
+  let r;
+  if (GHL_WEBHOOK_URL) {
+    r = await fetch(GHL_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ first_name: firstName, full_name: fullName, email, intent: 'coaching', tags: tags.join(','), source,
+        booking_url: booking, amount: (s.amount_total || 0) / 100, stripe_session_id: s.id }) });
+  } else if (GHL_TOKEN && GHL_LOCATION_ID) {
+    r = await fetch('https://services.leadconnectorhq.com/contacts/upsert', { method: 'POST',
+      headers: { Authorization: `Bearer ${GHL_TOKEN}`, Version: '2021-07-28', 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ locationId: GHL_LOCATION_ID, firstName, email, tags, source }) });
+  } else {
+    console.error('stripe-webhook: coaching paid but GoHighLevel is not configured');
+    return { ok: false };
+  }
+  if (!r.ok) { console.error('stripe-webhook: coaching GHL responded', r.status, (await r.text()).slice(0, 300)); return { ok: false }; }
+  return { ok: true };
+}
+
 async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).end(); }
   const { STRIPE_WEBHOOK_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
@@ -136,6 +171,10 @@ async function handler(req, res) {
   const s = event.data && event.data.object || {};
   // Membership: subscription events, and subscription checkouts.
   const isCheckout = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type);
+  if (isCheckout && isCoachingCheckout(s)) {
+    const out = await sendCoachingToGhl(s);
+    return out.ok ? res.status(200).json({ ok: true, coaching: true }) : res.status(500).end();
+  }
   if (SUB_EVENTS.includes(event.type) || (isCheckout && isMembershipCheckout(s))) {
     if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) { console.error('stripe-webhook: Supabase not configured'); return res.status(500).end(); }
     const H = { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' };
@@ -176,3 +215,4 @@ module.exports.config = { api: { bodyParser: false } };
 module.exports._verify = verify;
 module.exports._readSubscription = readSubscription;
 module.exports._isMembershipCheckout = isMembershipCheckout;
+module.exports._isCoachingCheckout = isCoachingCheckout;
