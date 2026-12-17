@@ -519,7 +519,7 @@ function household(el){
  '<div class="panel"><h2>'+(c.couple?'Couple mode':'Add your partner')+'</h2>'+
   (partner?'<p>'+(partner.user_id?'<span class="ok">Joined:</span> ':'Invited, not joined yet: ')+esc(partner.display_name||partner.email)+'</p>'+(owner?'<p class="small">'+(partner.user_id?'':'They should check their email for a link to set a password, then log in. ')+'<button type="button" class="link del" id="rmPartner">Remove partner</button></p>':'')
   :owner?(S.home.partner_seat?'<p>Your membership includes a partner seat. Invite your spouse or partner to share your goal, budget, debts and streak.</p><form id="fInv" novalidate><div class="field"><label for="invEmail">Their email</label><input id="invEmail" type="email" autocomplete="off"></div><button class="cta" type="submit">Send invite</button><p class="msg" id="invMsg" role="status"></p></form>'
-    :'<p>Plan together for +$20 a month: a second login, a joint goal and streak, and a survivor view.</p><p class="small">'+(BILLING_URL?'<a href="'+esc(BILLING_URL)+'" target="_blank" rel="noopener">Add the partner seat to my membership</a>':'To add the partner seat, contact Carmen and we\'ll add it to your membership.')+'</p>')
+    :'<p>Plan together for +$20 a month: a second login, a joint goal and streak, and a survivor view.</p><div class="btns"><button type="button" class="cta" id="addSeat">Add my partner · $20/month</button></div><p class="small" style="margin-top:8px">Added to your membership and charged to the card on file: a part-month amount today, then $20 a month with your membership. Cancel any time.</p><p class="msg" id="seatMsg" role="status"></p>')
   :'<p>You share this household with '+esc((S.members.find(function(m){return m.role==='owner'})||{}).email||'your partner')+'.</p>')+
  '</div>'+
  (surv?'<div class="panel wide"><h2>Survivor view</h2><p>Lifetime income (Social Security and pensions, today\'s dollars) at full retirement:</p><table><tbody>'+
@@ -543,6 +543,15 @@ function household(el){
   if(!r||!r.ok) return say(m,{has_partner:'You already have a partner invited.',no_partner_seat:'Your membership doesn\'t include a partner seat yet.',self:'Please enter your partner\'s email, not your own.',email:'Please enter a valid email.'}[j.error]||'The invite could not be sent. Please try again.');
   await loadAll(); household(el);
  });
+ var seat=$('#addSeat'); if(seat) seat.addEventListener('click',async function(){
+  var m=$('#seatMsg'); seat.disabled=true; say(m,'Adding the partner seat…',true);
+  var tok=(await S.sb.auth.getSession()).data.session.access_token;
+  var r=await fetch('/api/add-partner-seat',{method:'POST',headers:{Authorization:'Bearer '+tok}}).catch(function(){return null});
+  var j=r?await r.json().catch(function(){return {}}):{};
+  if(!r||!r.ok){ seat.disabled=false; return say(m,{payment_failed:'Your card was declined. Please update your card and try again.',no_membership:'We couldn\'t find an active membership in your name.',not_configured:'Adding a partner isn\'t switched on yet. Please contact Carmen.'}[j.error]||'The partner seat could not be added. Please try again.'); }
+  S.home=await IG.membership(S.sb); await loadAll(); household(el);
+  var mm=$('#invMsg'); if(mm) say(mm,'Partner seat added. Now invite your partner.',true);
+ });
  var rm=$('#rmPartner'); if(rm) rm.addEventListener('click',async function(){
   var r=await S.sb.from('household_members').delete().eq('id',partner.id); if(r.error) return;
   await S.sb.from('households').update({mode:'personal'}).eq('id',S.home.household_id);
@@ -556,7 +565,7 @@ function goalForm(el){
  var claim=function(id,val){return '<div class="field"><label for="g_'+id+'">Claim Social Security at</label><select id="g_'+id+'" data-k="'+id+'">'+[62,63,64,65,66,67,68,69,70].map(function(a){return '<option'+(a===val?' selected':'')+'>'+a+'</option>'}).join('')+'</select></div>'};
  el.innerHTML='<h1>'+(first?'Set your retirement goal':'Edit your goal')+'</h1><p class="lede">'+(first?'Start here. It takes about five minutes, and you can change anything later.':'Change any number and save. Your dashboard updates straight away.')+'</p>'+
  '<div class="panel"><form id="fGoal" novalidate>'+
-  (S.home.role==='owner'?'<div class="seg" role="group" aria-label="Plan for"><button type="button" data-mode="personal" aria-pressed="'+!isC+'">Just me</button><button type="button" data-mode="couple" aria-pressed="'+isC+'"'+(canCouple?'':' disabled title="Needs the partner seat"')+'>Me and my partner</button></div>'+(canCouple?'':'<p class="small" style="margin-top:-6px">Couple mode needs the +$20 partner seat.</p>'):'')+
+  (S.home.role==='owner'?'<div class="seg" role="group" aria-label="Plan for"><button type="button" data-mode="personal" aria-pressed="'+!isC+'">Just me</button><button type="button" data-mode="couple" aria-pressed="'+isC+'"'+(canCouple?'':' disabled title="Needs the partner seat"')+'>Me and my partner</button></div>'+(canCouple?'':'<p class="small" style="margin-top:-6px">Couple mode needs the +$20 partner seat. <a href="#household">Add it here</a>.</p>'):'')+
   '<div id="impBox" hidden class="field" style="max-width:420px"><label for="imp">Fill in from a saved Income Gap Check report</label><select id="imp"><option value="">Choose a report…</option></select></div>'+
   '<fieldset><legend>'+(isC?'You':'About you')+'</legend><div class="row">'+f('age','Your age',x.age)+f('ret','Retire at age',x.ret)+f('life','Plan to age',x.life,'Planning past average life expectancy is safer.')+'</div></fieldset>'+
   (isC?'<fieldset><legend>Your partner</legend><div class="row">'+f('p2age','Partner\'s age',x.p2age)+f('p2ss','Partner\'s Social Security at 67 (per month)',x.p2ss,'From their statement at ssa.gov.')+claim('p2claim',x.p2claim)+f('p2pen','Partner\'s pension (per year)',x.p2pen)+'</div></fieldset>':'')+

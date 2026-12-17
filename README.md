@@ -13,6 +13,7 @@ Static site, deployed on Vercel with no build step.
 - `/carmen/membership.html` : sales page for the $49/month membership (Upgrade buttons point here); buy buttons go to the Stripe membership Payment Link
 - `/carmen/dashboard.html` : member dashboard (goal, weekly check-in, monthly review, expenses, debt payoff, lessons, couple mode). Math and lessons in `carmen/member.js`, shared styles in `carmen/member.css`. Non-members see an upgrade screen.
 - `/api/invite-partner` : a member with the partner seat invites their partner by email
+- `/api/add-partner-seat` : a member adds the +$20/month partner seat to their existing Stripe subscription (charged now, prorated); needs `STRIPE_SECRET_KEY` and `STRIPE_PARTNER_PRICE_ID`
 - `/api/optin` : landing-page opt-in handler, sends signups to GoHighLevel.
   Set in Vercel env vars either `GHL_WEBHOOK_URL` (workflow Inbound Webhook URL)
   or `GHL_TOKEN` + `GHL_LOCATION_ID` (sub-account Private Integration token with contacts.write).
