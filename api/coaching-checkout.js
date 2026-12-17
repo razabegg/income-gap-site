@@ -1,7 +1,7 @@
 // One-on-one coaching session with Carmen: a one-time $499 payment.
 // The Agent profile page (carmen/agent-profile.html) posts here; we create a Stripe
 // Checkout Session for the coaching price and send the browser to it. After paying,
-// Stripe returns the buyer to the profile, which shows the link to pick a time.
+// Stripe sends the buyer straight to Carmen's booking page (COACHING_BOOKING_URL).
 // The stripe-webhook sends the buyer to GoHighLevel (tag coaching-paid), whose workflow emails the booking link.
 // Needs: STRIPE_SECRET_KEY, STRIPE_COACHING_PRICE_ID (a one-time $499 USD price).
 module.exports = async (req, res) => {
@@ -18,7 +18,8 @@ module.exports = async (req, res) => {
     mode: 'payment',
     'line_items[0][price]': STRIPE_COACHING_PRICE_ID,
     'line_items[0][quantity]': '1',
-    success_url: `${page}?coaching=paid#coaching`,
+    // Straight to Carmen's booking page after paying (no stop on our site).
+    success_url: booking,
     cancel_url: `${page}?coaching=cancelled#coaching`,
     'metadata[product]': 'coaching_session',
     'payment_intent_data[metadata][product]': 'coaching_session',
