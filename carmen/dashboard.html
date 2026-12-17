@@ -75,6 +75,19 @@ ul.acts{margin:6px 0 0;padding-left:22px}ul.acts li{margin:4px 0}
 .lock .panel{text-align:left}
 .who{font-size:15px;color:#dce6ff}
 footer{margin-top:0}
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.player{border:2px solid var(--rule);border-radius:16px;padding:16px 18px;background:#fff;position:relative}
+.player.lead{border-color:var(--cta);background:var(--cream)}
+.player .crown{position:absolute;top:-14px;right:14px;background:var(--cta);color:#fff;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 10px}
+.player .pts{font-size:clamp(40px,5vw,56px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--brand);margin:4px 0}
+.player .nm{font-weight:800;font-size:19px;margin:0}
+.vs{align-self:center;font-weight:800;color:var(--mute);font-size:18px}
+ul.hits{list-style:none;margin:10px 0 0;padding:0;font-size:15px}ul.hits li{margin:3px 0;color:var(--mute)}ul.hits li.y{color:var(--ink)}ul.hits li b{display:inline-block;width:1.4em;color:var(--green)}
+.treat{background:linear-gradient(135deg,#fff4e6,#eef4ff);border:1px solid #f6d3ae;border-radius:16px;padding:18px 20px}
+.treat .what{font-size:clamp(20px,2.2vw,24px);font-weight:800;margin:2px 0 8px}
+.mini{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;margin:6px 0}
+.mini span{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.score{grid-template-columns:1fr}.vs{justify-self:center}}
 @media (max-width:640px){.tabs a{padding:8px 10px;font-size:15px}}
 </style>
 </head>
@@ -108,10 +121,11 @@ footer{margin-top:0}
   <!-- Member app -->
   <div id="app" hidden>
    <nav class="tabs" aria-label="Dashboard sections">
-    <a href="#home">Home</a><a href="#checkin">Weekly check-in</a><a href="#month">Monthly review</a><a href="#expenses">Expenses</a><a href="#debts">Debts</a><a href="#learn">Learn</a><a href="#household">Goal &amp; household</a>
+    <a href="#home">Home</a><a href="#checkin">Weekly check-in</a><a href="#scoreboard" id="tabScore" hidden>Scoreboard</a><a href="#month">Monthly review</a><a href="#expenses">Expenses</a><a href="#debts">Debts</a><a href="#learn">Learn</a><a href="#household">Goal &amp; household</a>
    </nav>
    <section data-view="home"></section>
    <section data-view="checkin" hidden></section>
+   <section data-view="scoreboard" hidden></section>
    <section data-view="month" hidden></section>
    <section data-view="expenses" hidden></section>
    <section data-view="debts" hidden></section>
@@ -208,10 +222,11 @@ function ctx(){
 function gapWith(bal){var x=Object.assign({},S.goal||{},bal);return MB.gap(x,couple())}
 
 // ---------- routing ----------
-var VIEWS={home:home,checkin:checkin,month:month,expenses:expenses,debts:debts,learn:learn,household:household,goal:goalForm};
+var VIEWS={home:home,checkin:checkin,scoreboard:scoreboard,month:month,expenses:expenses,debts:debts,learn:learn,household:household,goal:goalForm};
 function route(){
  var v=(location.hash||'#home').slice(1), focus=null; if(v==='remind'){v='household';focus='remind'} if(!VIEWS[v]) v='home';
  if(!S.goal) v='goal';
+ $('#tabScore').hidden=!couple(); if(v==='scoreboard'&&!couple()) v='home';
  $$('[data-view]').forEach(function(s){s.hidden=s.dataset.view!==v});
  $$('.tabs a').forEach(function(a){ if(a.getAttribute('href')==='#'+v||(v==='goal'&&a.getAttribute('href')==='#household')) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
  VIEWS[v]($('[data-view="'+v+'"]'));
@@ -255,6 +270,7 @@ function home(el){
     '<p class="big b">'+monthsFromNow(pay.months)+'</p><p class="small">Debt-free date paying the minimums ('+money(pay.budget)+'/month) on '+money(pay.start)+'. <a href="#debts">See how to get there faster</a>.</p>':
     pay?'<p class="big r">Not on the minimums</p><p class="small">At the minimums your debt doesn\'t get paid off. <a href="#debts">See the monthly amount that clears it</a>.</p>':
     '<p class="big g">None listed</p><p class="small">Have a credit card or loan? <a href="#debts">Add it</a> to get a payoff plan.</p>')+'</div>'+
+  homeScore()+
   (L?'<div class="panel wide lesson"><p class="lab">This week\'s lesson</p><h3>'+esc(L.title)+'</h3><p>'+esc(L.text)+'</p><p class="small" style="margin-top:8px"><a href="#learn">More lessons</a></p></div>':'')+
  '</div>';
 }
@@ -348,6 +364,7 @@ function checkin(el,justSaved){
   var msg='<div class="celebrate" role="status"><b>'+(hit?'Milestone: '+st.current+' weeks in a row!':'Check-in saved.')+'</b> '+
    (st.current?'Your streak is '+st.current+' week'+(st.current===1?'':'s')+'. ':'')+
    (row.saved>0?'At '+x.r1+'% growth, the '+money(row.saved)+' you saved could be about '+money(grow)+' when you retire.':'Even a $0 week counts: checking in is the habit that matters.')+
+   (players().length>1?' You earned <b>'+MB.weekPoints(r.data,shareOf(S.user.id),S.checkins.some(function(x){return x.user_id===S.user.id&&x.week_start===MB.addWeeks(sel,-1)})).points+' points</b> on the <a href="#scoreboard">couple scoreboard</a>.':'')+
    ' <a href="#home">Back to my dashboard</a></div>';
   checkin(el,msg);
  });
@@ -355,6 +372,108 @@ function checkin(el,justSaved){
 function recentCk(){
  var mine=S.checkins.slice(0,6); if(!mine.length) return '<p class="small">No check-ins yet. Your first one starts your streak.</p>';
  return '<table><tbody>'+mine.map(function(c){return '<tr><td>'+shortDate(c.week_start)+(couple()?' · '+esc(nameOf(c.user_id)):'')+'</td><td class="n">'+money(c.saved)+'</td></tr>'}).join('')+'</tbody></table>';
+}
+
+// ---------- Couple scoreboard ----------
+// Points come from each person's own weekly check-ins (see MB.POINTS). The treat settings live
+// in the shared goal as goal.game, so either partner can change them.
+function gameCfg(){return MB.game(S.goal)}
+function players(){
+ if(!couple()) return [];
+ var on=S.members.filter(function(m){return m.user_id}).sort(function(a,b){return (a.user_id===S.user.id?0:1)-(b.user_id===S.user.id?0:1)});
+ return on.length===2?on.map(function(m){return {id:m.user_id,share:shareOf(m.user_id)}}):[];
+}
+function shareOf(uid){var m=S.members.find(function(x){return x.user_id===uid})||{},g=gameCfg(),wk=MB.inputs(S.goal||{}).add/52;return wk*(m.role==='partner'?100-g.split:g.split)/100}
+function board(kind){var p=players();return p.length===2?MB.scoreboard(S.checkins,p,kind||gameCfg().period,new Date()):null}
+function periodName(kind,start){return kind==='week'?'the week of '+shortDate(start):monthName(start)}
+function subj(uid){return uid===S.user.id?'You':esc(nameOf(uid))}
+function obj(uid){return uid===S.user.id?'you':esc(nameOf(uid))}
+function treatText(){var t=gameCfg().treat;if(/^[A-Z][a-z]/.test(t))t=t.charAt(0).toLowerCase()+t.slice(1);return t?esc(t):'a treat of their choice'}
+// "Sam treats you to dinner" for a finished or current period.
+function treatLine(sc){
+ var g=gameCfg(), p=players(); if(!sc.leader) return 'All square, so you treat each other to '+treatText()+'.';
+ var other=p[0].id===sc.leader?p[1].id:p[0].id, giver=g.who==='loser'?other:sc.leader, getter=giver===sc.leader?other:sc.leader;
+ return subj(giver)+' treat'+(giver===S.user.id?'':'s')+' '+obj(getter)+' to '+treatText()+'.';
+}
+function statusLine(b,kind){
+ var sc=b.now, left=b.weeksLeft, rest=left?' with '+left+' more week'+(left===1?'':'s')+' to go':(kind==='week'?' this week':' in the final week');
+ if(!sc.played) return 'No points yet. The first check-in of '+(kind==='week'?'the week':'the month')+' gets things started.';
+ if(!sc.leader) return 'All square at '+sc.players[players()[0].id].points+' points each'+rest+'.';
+ return subj(sc.leader)+' lead'+(sc.leader===S.user.id?'':'s')+' by '+sc.lead+' point'+(sc.lead===1?'':'s')+rest+'.';
+}
+function homeScore(){
+ var b=board(); if(!b) return '';
+ var g=gameCfg(), p=players(), sc=b.now, k=g.period;
+ return '<div class="panel wide treat"><p class="lab">Couple scoreboard · '+(k==='week'?'this week':monthName(sc.start))+'</p>'+
+  '<div class="mini">'+p.map(function(pl){return '<b>'+subj(pl.id)+'</b> <span>'+sc.players[pl.id].points+'</span>'}).join('<span style="color:var(--mute);font-size:16px">vs</span>')+'</div>'+
+  '<p style="margin:0 0 4px">'+statusLine(b,k)+(sc.played?' If it ends like this, '+lc(treatLine(sc)):'')+'</p>'+
+  (b.last&&!g.done[k[0]+b.last.start]&&b.last.leader?'<p class="small" style="margin:0">From '+periodName(k,b.last.start)+': '+treatLine(b.last)+'</p>':'')+
+  '<p class="small" style="margin:8px 0 0"><a href="#scoreboard">Open the scoreboard</a></p></div>';
+}
+function lc(t){return /^(You|All) /.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t}
+var HITS=[['checkin','Checked in'],['share','Saved their share'],['debt','Paid extra on debt'],['streak','Checked in two weeks running']];
+function scoreboard(el,flash){
+ var g=gameCfg(), p=players(), kind=el.dataset.kind||g.period;
+ var partner=S.members.find(function(m){return m.role==='partner'});
+ if(p.length<2){
+  el.innerHTML='<h1>Couple scoreboard</h1><p class="lede">A friendly weekly and monthly competition, with a treat for the winner.</p><div class="panel"><p>'+
+   (partner?'The scoreboard starts once '+esc(partner.display_name||partner.email)+' has joined and logged in.':'Invite your partner from <a href="#household">Goal &amp; household</a> to start the scoreboard.')+'</p></div>';
+  return;
+ }
+ var b=board(kind), sc=b.now, wk=MB.weekStart(new Date()), max=sc.players[p[0].id].weeks*(MB.POINTS.checkin+MB.POINTS.share+MB.POINTS.debt+MB.POINTS.streak);
+ var card=function(pl){
+  var r=sc.players[pl.id], c=S.checkins.find(function(x){return x.user_id===pl.id&&x.week_start===wk});
+  var w=MB.weekPoints(c,pl.share,S.checkins.some(function(x){return x.user_id===pl.id&&x.week_start===MB.addWeeks(wk,-1)}));
+  return '<div class="player'+(sc.leader===pl.id?' lead':'')+'">'+(sc.leader===pl.id?'<span class="crown">In the lead</span>':'')+
+   '<p class="nm">'+subj(pl.id)+'</p><p class="pts">'+r.points+'</p><p class="small" style="margin:0">points · '+r.hits+' milestone'+(r.hits===1?'':'s')+' met</p>'+
+   '<div class="meter"><i style="width:'+Math.max(2,max?r.points/max*100:0)+'%"></i></div>'+
+   '<p class="lab" style="margin-top:8px">This week</p><ul class="hits">'+HITS.map(function(h){var y=w.hits.indexOf(h[0])>=0;return '<li class="'+(y?'y':'')+'"><b>'+(y?'✓':'○')+'</b>'+h[1].replace('their',pl.id===S.user.id?'your':'their')+(h[0]==='share'?' ('+money(pl.share)+')':'')+' <span class="small">+'+MB.POINTS[h[0]]+'</span></li>'}).join('')+'</ul></div>';
+ };
+ var gb=kind===g.period?b:board(g.period), last=gb.last, lastKey=last?g.period[0]+last.start:null;
+ var rec=p.map(function(pl){return subj(pl.id)+' '+gb.wins[pl.id]}).join(' · ')+(gb.wins.tie?' · ties '+gb.wins.tie:'');
+ var split='';for(var k=10;k<=90;k+=10)split+='<option value="'+k+'"'+(k===g.split?' selected':'')+'>'+esc(nameOf(ownerId()))+' '+k+'% · '+esc(nameOf(partnerId()))+' '+(100-k)+'%</option>';
+ el.innerHTML=(flash||'')+
+ '<h1>Couple scoreboard</h1><p class="lede">Friendly competition, one shared goal. You earn points for the habits in your weekly check-ins. You\'re each measured against your own share of the saving target, so it\'s about the habit, not who has the bigger paycheck.</p>'+
+ '<div class="seg" role="group" aria-label="Score for"><button type="button" data-k="week" aria-pressed="'+(kind==='week')+'">This week</button><button type="button" data-k="month" aria-pressed="'+(kind==='month')+'">This month</button></div>'+
+ '<div class="score">'+card(p[0])+'<span class="vs">vs</span>'+card(p[1])+'</div>'+
+ '<p style="margin:14px 0 22px"><b>'+statusLine(b,kind)+'</b></p>'+
+ '<div class="grid two">'+
+ '<div class="treat"><p class="lab">The treat · '+(g.period==='week'?'each week':'each month')+'</p><p class="what">'+(g.treat?esc(g.treat):'Not set yet')+'</p>'+
+  '<p style="margin:0 0 8px">'+(gb.now.played?'If '+periodName(g.period,gb.now.start)+' ends like this, '+lc(treatLine(gb.now)):'Check in this '+(g.period==='week'?'week':'month')+' to get on the board.')+'</p>'+
+  (last?'<p style="margin:12px 0 4px"><b>'+(g.period==='week'?'Last week':monthName(last.start))+':</b> '+(last.leader?subj(last.leader)+' won '+last.players[last.leader].points+' to '+last.players[last.leader===p[0].id?p[1].id:p[0].id].points+'. ':'a tie. ')+treatLine(last)+'</p>'+
+   (g.done[lastKey]?'<p class="ok" style="margin:0">Treat done. <button type="button" class="link" id="tUndo">Undo</button></p>':'<button type="button" class="ghost" id="tDone" style="margin-top:6px">Mark the treat as done</button>'):'')+
+  '<p class="small" style="margin:14px 0 0">Season record (last '+(g.period==='week'?'6 weeks':'6 months')+'): '+rec+'</p><p class="msg" id="tMsg" role="status"></p></div>'+
+ '<div class="panel"><h2>Set the treat</h2><form id="fGame" novalidate>'+
+  '<div class="field"><label for="gTreat">The treat</label><input id="gTreat" maxlength="80" value="'+esc(g.treat)+'" placeholder="Dinner at their favorite place"><p class="hint">Keep it small and fun: a coffee run, breakfast in bed, picking the movie.</p></div>'+
+  '<div class="row"><div class="field"><label for="gPeriod">Settle up</label><select id="gPeriod"><option value="week"'+(g.period==='week'?' selected':'')+'>Every week</option><option value="month"'+(g.period==='month'?' selected':'')+'>Every month</option></select></div>'+
+  '<div class="field"><label for="gWho">Who treats?</label><select id="gWho"><option value="winner"'+(g.who==='winner'?' selected':'')+'>The winner treats the other</option><option value="loser"'+(g.who==='loser'?' selected':'')+'>The runner-up treats the winner</option></select></div></div>'+
+  '<div class="field"><label for="gSplit">How you share the weekly saving target ('+money(MB.inputs(S.goal||{}).add/52)+')</label><select id="gSplit">'+split+'</select><p class="hint">If one of you earns more, give them the bigger share so the game stays fair.</p></div>'+
+  '<button class="cta" type="submit">Save</button><p class="msg" id="gmMsg" role="status"></p></form></div>'+
+ '<div class="panel wide"><h2>How points work</h2><table><tbody>'+HITS.map(function(h){return '<tr><td>'+h[1].replace('their','your')+(h[0]==='share'?' of the weekly saving target':'')+'</td><td class="n"><b>+'+MB.POINTS[h[0]]+'</b></td></tr>'}).join('')+'</tbody></table>'+
+  '<p class="small" style="margin-top:10px">Up to '+(MB.POINTS.checkin+MB.POINTS.share+MB.POINTS.debt+MB.POINTS.streak)+' points a week each. Weeks start on Monday and count toward the month they start in. Points come from check-ins only, so a $0 week still earns the check-in points.</p></div>'+
+ '</div>';
+ $$('.seg button',el).forEach(function(x){x.addEventListener('click',function(){el.dataset.kind=x.dataset.k;scoreboard(el)})});
+ var dn=$('#tDone'),un=$('#tUndo');
+ if(dn) dn.addEventListener('click',function(){var d=Object.assign({},g.done);d[lastKey]=true;saveGame({done:d},$('#tMsg')).then(function(ok){if(ok)scoreboard(el)})});
+ if(un) un.addEventListener('click',function(){var d=Object.assign({},g.done);delete d[lastKey];saveGame({done:d},$('#tMsg')).then(function(ok){if(ok)scoreboard(el)})});
+ $('#fGame').addEventListener('submit',async function(e){e.preventDefault();
+  var ok=await saveGame({treat:$('#gTreat').value.trim().slice(0,80),period:$('#gPeriod').value,who:$('#gWho').value,split:+$('#gSplit').value},$('#gmMsg'));
+  if(ok){ el.dataset.kind=gameCfg().period; scoreboard(el,'<div class="celebrate" role="status"><b>Saved.</b> Your partner sees the same treat and rules.</div>'); }
+ });
+}
+function ownerId(){return (S.members.find(function(m){return m.role==='owner'})||{}).user_id}
+function partnerId(){return (S.members.find(function(m){return m.role==='partner'})||{}).user_id}
+// Merge into the latest saved goal so a partner's recent edits aren't overwritten.
+async function saveGame(patch,msg){
+ say(msg,'Saving…',true);
+ var cur=await S.sb.from('goals').select('data').eq('household_id',S.home.household_id).maybeSingle();
+ if(cur.error) { say(msg,'Could not save. Please try again.'); return false; }
+ var data=Object.assign({},(cur.data&&cur.data.data)||S.goal||{}), gm=Object.assign({},MB.game(data),patch);
+ var keys=Object.keys(gm.done||{}).sort().slice(-24), d={}; keys.forEach(function(k){d[k]=true}); gm.done=d;
+ data.game=gm;
+ var r=await S.sb.from('goals').upsert({household_id:S.home.household_id,data:data},{onConflict:'household_id'});
+ if(r.error){ say(msg,'Could not save. Please try again.'); return false; }
+ S.goal=data; say(msg,'Saved.',true); return true;
 }
 
 // ---------- Monthly review ----------
@@ -591,7 +710,7 @@ function goalForm(el){
  $('#fGoal').addEventListener('submit',async function(e){e.preventDefault();
   var m=$('#gMsg'),d=read(); if(!(d.goal>0)) return say(m,'Please enter your yearly income goal.');
   if(d.ret<d.age) return say(m,'Retirement age should be your age or later.');
-  delete d.undefined; var clean={};Object.keys(MB.DEFAULTS).forEach(function(k){if(d[k]!=null)clean[k]=d[k]});
+  delete d.undefined; var clean={};Object.keys(MB.DEFAULTS).forEach(function(k){if(d[k]!=null)clean[k]=d[k]}); if(S.goal&&S.goal.game) clean.game=S.goal.game;
   say(m,'Saving…',true);
   var r=await S.sb.from('goals').upsert({household_id:S.home.household_id,data:clean},{onConflict:'household_id'});
   if(r.error) return say(m,'Your goal could not be saved. Please try again.');
