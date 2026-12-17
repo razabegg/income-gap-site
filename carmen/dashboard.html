@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" class="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My Retirement Dashboard | Retire Rich Membership</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="member.css">
+<style>
+html.loading main{visibility:hidden}
+main{background:linear-gradient(180deg,#eef4ff 0,#fff 420px);min-height:75vh;padding:22px max(5vw,18px) 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px;border-bottom:2px solid var(--rule)}
+.tabs a{font-weight:700;font-size:16px;text-decoration:none;color:var(--mute);padding:10px 14px;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs a[aria-current="page"]{color:var(--brand);border-bottom-color:var(--cta)}
+.tabs a:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+h1{font-size:clamp(28px,3.6vw,40px);margin-bottom:6px}
+h2{font-size:clamp(22px,2.4vw,28px);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.panel{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:clamp(18px,2.6vw,26px);box-shadow:0 8px 24px rgba(31,79,216,.06)}
+.panel.wide{grid-column:1/-1}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.lab{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.big{font-size:clamp(30px,3.6vw,42px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;margin:0 0 6px}
+.big.g{color:var(--green)}.big.r{color:var(--gap)}.big.b{color:var(--brand)}
+.meter{height:16px;border-radius:99px;background:#e8edf8;overflow:hidden;margin:10px 0 8px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),#3cc77f);transition:width .6s}
+.meter.o i{background:linear-gradient(90deg,var(--cta),#ffa45c)}
+.weeks{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:10px 0 6px}
+.weeks i{height:22px;border-radius:5px;background:#e8edf8}.weeks i.on{background:var(--green)}.weeks i.now{outline:2px dashed var(--cta);outline-offset:1px}
+.lesson{background:var(--cream);border-left:6px solid var(--cta);border-radius:12px;padding:16px 18px}
+.lesson h3{margin-bottom:6px}.lesson p{margin:0;font-size:17px}
+.small{font-size:15px;color:var(--mute)}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--gap);font-weight:700}
+.cta,.ghost{min-height:48px;font-size:16px;cursor:pointer}
+button.ghost{font:inherit;font-weight:700;font-size:16px}
+.link{all:unset;color:var(--blue);text-decoration:underline;cursor:pointer;font-weight:600}
+.link.del{color:var(--gap)}
+form .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:17px;padding:10px 12px;min-height:48px;border:2px solid var(--rule);border-radius:10px;background:#fff;color:var(--ink)}
+.field textarea{min-height:80px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,99,224,.18)}
+.field .hint{font-size:14px;color:var(--mute);margin:4px 0 0}
+fieldset{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+legend{font-weight:800;padding:0 6px}
+details.adv summary{cursor:pointer;font-weight:700;margin:6px 0 12px}
+.seg{display:inline-flex;border:2px solid var(--rule);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.seg button{font:inherit;font-weight:700;font-size:15px;border:0;background:#fff;padding:10px 16px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.seg button:disabled{opacity:.5;cursor:not-allowed}
+.conf{display:flex;gap:8px;flex-wrap:wrap}
+.conf label{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:48px;border:2px solid var(--rule);border-radius:10px;font-weight:800;cursor:pointer}
+.conf input{position:absolute;opacity:0;pointer-events:none}
+.conf input:checked+span{color:#fff}.conf label:has(input:checked){background:var(--brand);border-color:var(--brand);color:#fff}
+.conf label:has(input:focus-visible){outline:3px solid var(--green);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.catbar{height:10px;border-radius:99px;background:var(--blue);min-width:3px}
+.msg{font-size:16px;font-weight:600;min-height:1.4em;margin:8px 0 0}
+.msg.err{color:var(--gap)}.msg.ok{color:var(--green)}
+.celebrate{background:#eafaf1;border:1px solid #b9ebcf;border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.note{background:#fff4c2;border:1px solid #f1d77a;border-radius:10px;padding:12px 14px;font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:8px 0 14px}
+.kpi{border:1px solid var(--rule);border-radius:12px;padding:10px 14px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mute)}
+ul.acts{margin:6px 0 0;padding-left:22px}ul.acts li{margin:4px 0}
+.lock{max-width:760px;margin:20px auto;text-align:center}
+.lock .panel{text-align:left}
+.who{font-size:15px;color:#dce6ff}
+footer{margin-top:0}
+@media (max-width:640px){.tabs a{padding:8px 10px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="top">
+ <div class="wrap">
+  <a class="brand" href="dashboard.html" aria-label="Retire Rich with Carmen Hornberger, my dashboard">
+   <svg viewBox="0 0 46 56" aria-hidden="true"><path d="M12 24v-8a11 11 0 0 1 22 0v8" fill="none" stroke="#fff" stroke-width="5"/><rect x="3" y="22" width="40" height="32" rx="5" fill="#fff"/><text x="23" y="46" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="22" fill="#1f4fd8">$</text></svg>
+   <span><b>RETIRE <strong>RICH</strong></b><span>with Carmen Hornberger</span></span>
+  </a>
+  <nav class="topnav">
+   <span class="who" id="who"></span>
+   <a class="login" href="my-report-0f25d61b61.html">Calculator</a>
+   <a class="login" href="profile.html">Saved reports</a>
+   <button type="button" class="out logout">Log out</button>
+  </nav>
+ </div>
+</div>
+
+<main>
+ <div class="wrap">
+  <!-- Not a member yet -->
+  <section id="vLocked" class="lock" hidden>
+   <span class="kicker">Members only</span>
+   <h1>Your retirement dashboard is part of the membership</h1>
+   <p class="lede" style="margin-inline:auto">Set your goal, check in each week, track expenses and pay off debt, with lessons tied to your own numbers. $49 a month, cancel any time.</p>
+   <div class="btns" style="justify-content:center"><a class="cta" href="membership.html">See the membership</a><a class="ghost" href="my-report-0f25d61b61.html">Back to my calculator</a></div>
+   <p class="small" id="lockedWhy" style="margin:16px auto 0"></p>
+  </section>
+
+  <!-- Member app -->
+  <div id="app" hidden>
+   <nav class="tabs" aria-label="Dashboard sections">
+    <a href="#home">Home</a><a href="#checkin">Weekly check-in</a><a href="#month">Monthly review</a><a href="#expenses">Expenses</a><a href="#debts">Debts</a><a href="#learn">Learn</a><a href="#household">Goal &amp; household</a>
+   </nav>
+   <section data-view="home"></section>
+   <section data-view="checkin" hidden></section>
+   <section data-view="month" hidden></section>
+   <section data-view="expenses" hidden></section>
+   <section data-view="debts" hidden></section>
+   <section data-view="learn" hidden></section>
+   <section data-view="household" hidden></section>
+   <section data-view="goal" hidden></section>
+  </div>
+ </div>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p><b>Retire Rich with Carmen Hornberger.</b> Book a call at <a href="https://calendarcarmen.com/" target="_blank" rel="noopener">calendarcarmen.com</a>.</p>
+  <p>The Retire Rich Membership gives educational estimates only. It is not investment, tax or legal advice and is not an offer to sell any product. Results depend on the numbers you enter and the assumptions shown, and actual returns, inflation, taxes and benefits will differ. Social Security estimates use simplified rules.</p>
+ </div>
+</footer>
+
+<script src="vendor/supabase.js"></script>
+<script src="auth.js"></script>
+<script src="member.js"></script>
+<script>
+(function(){
+'use strict';
+// Where members manage or cancel billing. Paste the Stripe customer portal login link here once it is set up.
+var BILLING_URL='';
+var CATS=[['housing','Housing'],['food','Food and groceries'],['health','Health'],['transport','Transport'],['debt','Debt payments'],['insurance','Insurance'],['fun','Fun and travel'],['giving','Gifts and giving'],['other','Other']];
+var CATNAME={};CATS.forEach(function(c){CATNAME[c[0]]=c[1]});
+var $=function(s,el){return (el||document).querySelector(s)};
+var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))};
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var money=function(v){v=+v||0;return (v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString('en-US')};
+var pct=function(v){return Math.round(v*100)+'%'};
+var n=function(v){v=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(v)?v:0};
+var monthName=function(s){return MB.parse(s).toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+var shortDate=function(s){return MB.parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+var monthsFromNow=function(k){var d=new Date();d.setMonth(d.getMonth()+k);return d.toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+function say(el,t,ok){el.textContent=t;el.className='msg '+(ok?'ok':'err')}
+
+var S={}; // state: sb, user, home, goal, checkins, reviews, expenses, debts, members, reports
+var back='login.html?next=dashboard.html';
+
+IG.client().then(async function(sb){
+ S.sb=sb;
+ var sess=(await sb.auth.getSession()).data.session;
+ if(!sess) return location.replace(back);
+ S.user=sess.user; $('#who').textContent=S.user.email||'';
+ $$('.logout').forEach(function(b){b.addEventListener('click',function(){IG.logOut(sb)})});
+ S.home=await IG.membership(sb);
+ document.documentElement.classList.remove('loading');
+ if(!S.home.member){
+  $('#vLocked').hidden=false;
+  if(S.home.household_id) $('#lockedWhy').textContent='Your membership is not active right now. Your goal, check-ins and other details are saved and will be here when you rejoin.';
+  return;
+ }
+ $('#app').hidden=false;
+ await loadAll();
+ window.addEventListener('hashchange',route); route();
+}).catch(function(){ location.replace(back); });
+
+async function loadAll(){
+ var sb=S.sb, hid=S.home.household_id, since=MB.addWeeks(MB.weekStart(new Date()),-104);
+ var r=await Promise.all([
+  sb.from('goals').select('data,updated_at').eq('household_id',hid).maybeSingle(),
+  sb.from('checkins').select('id,user_id,week_start,saved,debt_paid,confidence,note').eq('household_id',hid).gte('week_start',since).order('week_start',{ascending:false}),
+  sb.from('monthly_reviews').select('id,month,data').eq('household_id',hid).order('month',{ascending:false}).limit(36),
+  sb.from('expenses').select('id,user_id,month,category,amount,note').eq('household_id',hid).gte('month',MB.addMonths(MB.monthStart(new Date()),-12)).order('created_at',{ascending:true}),
+  sb.from('debts').select('id,name,balance,apr,min_payment,paid_off').eq('household_id',hid).order('created_at',{ascending:true}),
+  sb.from('household_members').select('id,user_id,email,role,display_name').eq('household_id',hid),
+  sb.from('households').select('mode').eq('id',hid).maybeSingle()
+ ]);
+ S.goal=r[0].data&&r[0].data.data||null;
+ S.checkins=r[1].data||[]; S.reviews=(r[2].data||[]).sort(function(a,b){return a.month<b.month?1:-1}); S.expenses=r[3].data||[]; S.debts=r[4].data||[]; S.members=r[5].data||[];
+ S.mode=(r[6].data&&r[6].data.mode)||S.home.mode||'personal';
+ S.loadError=r.some(function(x){return x.error});
+}
+
+// ---------- derived numbers ----------
+function couple(){return S.mode==='couple'}
+function nameOf(uid){var m=S.members.find(function(x){return x.user_id===uid});if(!m)return 'Partner';if(uid===S.user.id)return 'You';return m.display_name||m.email.split('@')[0]}
+function ctx(){
+ var x=MB.inputs(S.goal||{}), g=MB.gap(x,couple()), today=new Date(), wk=MB.weekStart(today), mo=MB.monthStart(today);
+ var weeks={};S.checkins.forEach(function(c){weeks[c.week_start]=true});
+ var monthCk=S.checkins.filter(function(c){return c.week_start>=mo&&c.week_start<MB.addMonths(mo,1)});
+ var open=S.debts.filter(function(d){return !d.paid_off&&+d.balance>0});
+ return { x:x, g:g, couple:couple(), week:wk, month:mo, streak:MB.streak(Object.keys(weeks),today),
+  mine:S.checkins.find(function(c){return c.week_start===wk&&c.user_id===S.user.id}),
+  thisWeek:S.checkins.filter(function(c){return c.week_start===wk}),
+  weekSaved:S.checkins.filter(function(c){return c.week_start===wk}).reduce(function(s,c){return s+ +c.saved},0),
+  monthSaved:monthCk.reduce(function(s,c){return s+ +c.saved},0), monthDebtPaid:monthCk.reduce(function(s,c){return s+ +c.debt_paid},0),
+  monthTarget:x.add/12, debtsOpen:open, topRate:open.reduce(function(m,d){return Math.max(m,+d.apr)},0),
+  hasExpenses:S.expenses.some(function(e){return e.month===mo}) };
+}
+// Gap with the balances from a monthly review (to show how the gap moved).
+function gapWith(bal){var x=Object.assign({},S.goal||{},bal);return MB.gap(x,couple())}
+
+// ---------- routing ----------
+var VIEWS={home:home,checkin:checkin,month:month,expenses:expenses,debts:debts,learn:learn,household:household,goal:goalForm};
+function route(){
+ var v=(location.hash||'#home').slice(1); if(!VIEWS[v]) v='home';
+ if(!S.goal) v='goal';
+ $$('[data-view]').forEach(function(s){s.hidden=s.dataset.view!==v});
+ $$('.tabs a').forEach(function(a){ if(a.getAttribute('href')==='#'+v||(v==='goal'&&a.getAttribute('href')==='#household')) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+ VIEWS[v]($('[data-view="'+v+'"]'));
+ window.scrollTo(0,0);
+}
+function go(v){ if(location.hash==='#'+v) route(); else location.hash=v; }
+
+// ---------- Home ----------
+function home(el){
+ var c=ctx(), g=c.g, st=c.streak, next=MB.nextMilestone(st.current), L=MB.lessonOfWeek(c);
+ var prev=S.reviews[1], last=S.reviews[0], moved=null;
+ if(last&&prev&&last.data.bal&&prev.data.bal){ moved=gapWith(prev.data.bal).gapToday-gapWith(last.data.bal).gapToday; }
+ var cells='';for(var k=11;k>=0;k--){var w=MB.addWeeks(c.week,-k);var on=S.checkins.some(function(x){return x.week_start===w});cells+='<i class="'+(on?'on':'')+(k===0?' now':'')+'" title="Week of '+shortDate(w)+(on?': checked in':'')+'"></i>'}
+ var pay=c.debtsOpen.length?MB.payoff(c.debtsOpen,0,'avalanche'):null;
+ var mExp=S.expenses.filter(function(e){return e.month===c.month}).reduce(function(s,e){return s+ +e.amount},0);
+ var rev=S.reviews.find(function(r){return r.month===c.month}), income=rev&&n(rev.data.income);
+ var who=c.couple?'your household':'you';
+ el.innerHTML=
+ '<h1>'+(st.doneThisWeek?'Nice work this week':'Welcome back')+'</h1>'+
+ '<p class="lede">Goal: '+money(g.goal)+' a year'+(c.couple?' for the two of you':'')+' from age '+g.retire+'. '+(g.yearsToGo>0?g.yearsToGo+' years to go.':'Retirement is here.')+'</p>'+
+ (S.loadError?'<p class="note">Some of your details could not be loaded. Please refresh the page.</p>':'')+
+ '<div class="grid">'+
+  '<div class="panel"><p class="lab">On track</p><p class="big '+(g.onTrack>=1?'g':'b')+'">'+pct(g.onTrack)+'</p><div class="meter'+(g.onTrack<.5?' o':'')+'"><i style="width:'+Math.max(2,g.onTrack*100)+'%"></i></div>'+
+   (g.gapToday>1?'<p class="small">Gap: <b>'+money(g.gapToday)+'</b> more needed by retirement (today\'s dollars)'+(g.runOut?'. On these numbers savings could run short at age <b>'+g.runOut+'</b>.':'.')+'</p>':'<p class="small ok">On these numbers your savings cover your goal for life.</p>')+
+   (moved!==null&&Math.abs(moved)>=1?'<p class="small">'+(moved>0?'<span class="ok">Your gap shrank '+money(moved)+'</span>':'<span class="bad">Your gap grew '+money(-moved)+'</span>')+' since last month\'s review.</p>':'')+
+  '</div>'+
+  '<div class="panel"><p class="lab">Check-in streak</p><p class="big g">'+st.current+' week'+(st.current===1?'':'s')+'</p><div class="weeks" aria-label="Last 12 weeks">'+cells+'</div>'+
+   '<p class="small">'+(next?(next-st.current)+' more to reach '+next+' weeks. ':'')+'Best: '+st.best+'. '+(c.couple?'Either of you checking in counts.':'')+'</p></div>'+
+  '<div class="panel"><p class="lab">This week</p>'+(c.mine?
+    '<p class="big g">Done</p><p class="small">You saved '+money(c.mine.saved)+(+c.mine.debt_paid?' and paid '+money(c.mine.debt_paid)+' off debt':'')+'.</p><div class="btns" style="margin-top:8px"><a class="ghost" href="#checkin">Edit check-in</a></div>':
+    '<p class="big b">2 minutes</p><p class="small">Log what you saved this week'+(st.current?' to keep your '+st.current+'-week streak':'')+'.</p><div class="btns" style="margin-top:8px"><a class="cta" href="#checkin">Do my weekly check-in</a></div>')+
+   '<p class="small" style="margin-top:10px"><button type="button" class="link" id="ics">Add a weekly reminder to my calendar</button></p></div>'+
+  '<div class="panel"><p class="lab">'+monthName(c.month)+'</p><div class="kpis" style="grid-template-columns:1fr 1fr">'+
+    '<div class="kpi"><b>'+money(c.monthSaved)+'</b><span>saved of '+money(c.monthTarget)+' target</span></div>'+
+    '<div class="kpi"><b>'+money(mExp)+'</b><span>expenses logged</span></div></div>'+
+   '<div class="meter"><i style="width:'+Math.min(100,c.monthTarget>0?c.monthSaved/c.monthTarget*100:0)+'%"></i></div>'+
+   (income?'<p class="small">Income '+money(income)+' − expenses '+money(mExp)+' = <b>'+money(income-mExp)+'</b> left to save.</p>':'<p class="small">Add this month\'s income in the <a href="#month">monthly review</a> to see what\'s left to save.</p>')+
+  '</div>'+
+  '<div class="panel"><p class="lab">Debt</p>'+(pay&&pay.ok?
+    '<p class="big b">'+monthsFromNow(pay.months)+'</p><p class="small">Debt-free date paying the minimums ('+money(pay.budget)+'/month) on '+money(pay.start)+'. <a href="#debts">See how to get there faster</a>.</p>':
+    pay?'<p class="big r">Not on the minimums</p><p class="small">At the minimums your debt doesn\'t get paid off. <a href="#debts">See the monthly amount that clears it</a>.</p>':
+    '<p class="big g">None listed</p><p class="small">Have a credit card or loan? <a href="#debts">Add it</a> to get a payoff plan.</p>')+'</div>'+
+  (L?'<div class="panel wide lesson"><p class="lab">This week\'s lesson</p><h3>'+esc(L.title)+'</h3><p>'+esc(L.text)+'</p><p class="small" style="margin-top:8px"><a href="#learn">More lessons</a></p></div>':'')+
+ '</div>';
+ $('#ics').addEventListener('click',downloadIcs);
+}
+function downloadIcs(){
+ var blob=new Blob([MB.reminderIcs(location.origin+location.pathname+'#checkin')],{type:'text/calendar'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='retire-rich-weekly-checkin.ics';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+}
+
+// ---------- Weekly check-in ----------
+function checkin(el,justSaved){
+ var c=ctx(), lastWk=MB.addWeeks(c.week,-1);
+ var sel=el.dataset.week||c.week; if(sel!==c.week&&sel!==lastWk) sel=c.week;
+ var cur=S.checkins.find(function(x){return x.week_start===sel&&x.user_id===S.user.id})||{};
+ var others=c.couple?S.checkins.filter(function(x){return x.week_start===sel&&x.user_id!==S.user.id}):[];
+ var lastDone=S.checkins.some(function(x){return x.week_start===lastWk&&x.user_id===S.user.id});
+ var conf='';for(var k=1;k<=5;k++)conf+='<label><input type="radio" name="conf" value="'+k+'"'+(+cur.confidence===k?' checked':'')+'><span>'+k+'</span></label>';
+ el.innerHTML=
+ (justSaved?justSaved:'')+
+ '<h1>Weekly check-in</h1><p class="lede">Two minutes. Every check-in keeps your streak going and moves your numbers.</p>'+
+ '<div class="grid two"><div class="panel">'+
+ '<div class="seg" role="group" aria-label="Which week"><button type="button" data-wk="'+c.week+'" aria-pressed="'+(sel===c.week)+'">This week ('+shortDate(c.week)+')</button><button type="button" data-wk="'+lastWk+'" aria-pressed="'+(sel===lastWk)+'">Last week'+(lastDone?'':' (missed)')+'</button></div>'+
+ '<form id="fCk" novalidate>'+
+  '<div class="row"><div class="field"><label for="ckSaved">How much did you save this week?</label><input id="ckSaved" inputmode="decimal" value="'+(cur.saved!=null?+cur.saved:'')+'" placeholder="$0"><p class="hint">Into any retirement or savings account. Your target is about '+money(c.monthTarget*12/52)+' a week.</p></div>'+
+  '<div class="field"><label for="ckDebt">Extra paid off debt?</label><input id="ckDebt" inputmode="decimal" value="'+(cur.debt_paid!=null?+cur.debt_paid:'')+'" placeholder="$0"><p class="hint">Payments above the minimums.</p></div></div>'+
+  '<div class="field"><span class="lab" style="display:block;margin-bottom:6px">How confident do you feel about retirement this week? (1 = worried, 5 = confident)</span><div class="conf">'+conf+'</div></div>'+
+  '<div class="field"><label for="ckNote">Anything to remember? (optional)</label><textarea id="ckNote" maxlength="500">'+esc(cur.note||'')+'</textarea></div>'+
+  '<button class="cta" type="submit">'+(cur.id?'Update my check-in':'Save my check-in')+'</button> <p class="msg" id="ckMsg" role="status"></p>'+
+ '</form></div>'+
+ '<div class="panel"><p class="lab">Tip of the week</p><p>'+esc(MB.tipOfWeek())+'</p>'+
+  (others.length?'<p class="lab" style="margin-top:16px">'+esc(nameOf(others[0].user_id))+' this week</p><p>Saved '+money(others[0].saved)+(+others[0].debt_paid?', paid '+money(others[0].debt_paid)+' off debt':'')+'.</p>':(c.couple?'<p class="small" style="margin-top:16px">Your partner hasn\'t checked in for this week yet.</p>':''))+
+  '<p class="lab" style="margin-top:16px">Recent check-ins</p>'+recentCk()+
+ '</div></div>';
+ $$('.seg button',el).forEach(function(b){b.addEventListener('click',function(){el.dataset.week=b.dataset.wk;checkin(el)})});
+ $('#fCk').addEventListener('submit',async function(e){e.preventDefault();
+  var m=$('#ckMsg'), cf=$('input[name="conf"]:checked',el);
+  var row={household_id:S.home.household_id,user_id:S.user.id,week_start:sel,saved:Math.max(0,n($('#ckSaved').value)),debt_paid:Math.max(0,n($('#ckDebt').value)),confidence:cf?+cf.value:null,note:$('#ckNote').value.trim().slice(0,500)||null};
+  say(m,'Saving…',true);
+  var before=ctx().streak.current;
+  var r=await S.sb.from('checkins').upsert(row,{onConflict:'household_id,user_id,week_start'}).select('id,user_id,week_start,saved,debt_paid,confidence,note').single();
+  if(r.error) return say(m,'Your check-in could not be saved. Please try again.');
+  S.checkins=S.checkins.filter(function(x){return x.id!==r.data.id&&!(x.week_start===sel&&x.user_id===S.user.id)}); S.checkins.unshift(r.data);
+  var st=ctx().streak, hit=MB.MILESTONES.indexOf(st.current)>=0&&st.current>before;
+  var x=MB.inputs(S.goal), grow=row.saved*Math.pow(1+x.r1/100,ctx().g.yearsToGo);
+  var msg='<div class="celebrate" role="status"><b>'+(hit?'Milestone: '+st.current+' weeks in a row!':'Check-in saved.')+'</b> '+
+   (st.current?'Your streak is '+st.current+' week'+(st.current===1?'':'s')+'. ':'')+
+   (row.saved>0?'At '+x.r1+'% growth, the '+money(row.saved)+' you saved could be about '+money(grow)+' when you retire.':'Even a $0 week counts: checking in is the habit that matters.')+
+   ' <a href="#home">Back to my dashboard</a></div>';
+  checkin(el,msg);
+ });
+}
+function recentCk(){
+ var mine=S.checkins.slice(0,6); if(!mine.length) return '<p class="small">No check-ins yet. Your first one starts your streak.</p>';
+ return '<table><tbody>'+mine.map(function(c){return '<tr><td>'+shortDate(c.week_start)+(couple()?' · '+esc(nameOf(c.user_id)):'')+'</td><td class="n">'+money(c.saved)+'</td></tr>'}).join('')+'</tbody></table>';
+}
+
+// ---------- Monthly review ----------
+function month(el){
+ var c=ctx(), mo=el.dataset.month||c.month, prevMo=MB.addMonths(mo,-1);
+ var rev=S.reviews.find(function(r){return r.month===mo}), prevRev=S.reviews.find(function(r){return r.month<mo});
+ var bal=(rev&&rev.data.bal)||(prevRev&&prevRev.data.bal)||{tx:c.x.tx,td:c.x.td,tf:c.x.tf};
+ var ck=S.checkins.filter(function(x){return x.week_start>=mo&&x.week_start<MB.addMonths(mo,1)});
+ var saved=ck.reduce(function(s,x){return s+ +x.saved},0), debtPaid=ck.reduce(function(s,x){return s+ +x.debt_paid},0);
+ var ex=S.expenses.filter(function(e){return e.month===mo}), exT=ex.reduce(function(s,e){return s+ +e.amount},0);
+ var income=rev?n(rev.data.income):0;
+ var summary='';
+ if(rev&&rev.data.bal){
+  var now=gapWith(rev.data.bal), was=prevRev&&prevRev.data.bal?gapWith(prevRev.data.bal):null;
+  var tot=function(b){return n(b.tx)+n(b.td)+n(b.tf)};
+  var grew=was?tot(rev.data.bal)-tot(prevRev.data.bal):null, mkt=grew!==null?grew-saved:null;
+  var cx=Object.assign({},c,{monthSaved:saved,hasExpenses:ex.length>0,g:now});
+  summary='<div class="panel wide"><h2>'+monthName(mo)+' summary</h2><div class="kpis">'+
+   '<div class="kpi"><b>'+money(saved)+'</b><span>saved (target '+money(c.monthTarget)+')</span></div>'+
+   '<div class="kpi"><b>'+money(debtPaid)+'</b><span>extra paid off debt</span></div>'+
+   '<div class="kpi"><b>'+money(exT)+'</b><span>expenses logged</span></div>'+
+   '<div class="kpi"><b>'+pct(now.onTrack)+'</b><span>on track</span></div></div>'+
+   (was?'<p>'+(was.gapToday-now.gapToday>=0?'<span class="ok">Your gap shrank '+money(was.gapToday-now.gapToday)+'</span>':'<span class="bad">Your gap grew '+money(now.gapToday-was.gapToday)+'</span>')+
+     ' since '+monthName(prevRev.month)+'. Your savings '+(grew>=0?'grew ':'fell ')+money(Math.abs(grew))+': '+money(saved)+' from your check-ins'+(Math.abs(mkt)>=1?(mkt>=0?' and about '+money(mkt)+' from growth':' and about '+money(-mkt)+' from markets falling or withdrawals'):'')+'.</p>'
+    :'<p>This is your first review, so next month you\'ll see how your gap moved and why.</p>')+
+   '<p class="lab" style="margin-top:12px">Focus for next month</p><ul class="acts">'+MB.actions(cx).map(function(a){return '<li>'+esc(a)+'</li>'}).join('')+'</ul></div>';
+ }
+ var opts='';for(var k=0;k<12;k++){var m=MB.addMonths(c.month,-k);opts+='<option value="'+m+'"'+(m===mo?' selected':'')+'>'+monthName(m)+'</option>'}
+ el.innerHTML='<h1>Monthly review</h1><p class="lede">Once a month, update your balances and see how your gap moved. It takes about five minutes.</p>'+
+ '<div class="field" style="max-width:280px"><label for="moSel">Month</label><select id="moSel">'+opts+'</select></div>'+
+ '<div class="grid two">'+summary+
+ '<div class="panel wide"><h2>'+(rev?'Update':'Add')+' '+monthName(mo)+'</h2><form id="fMo" novalidate>'+
+  '<div class="row"><div class="field"><label for="moInc">Take-home income this month'+(couple()?' (both of you)':'')+'</label><input id="moInc" inputmode="decimal" value="'+(income||'')+'" placeholder="$0"></div></div>'+
+  '<fieldset><legend>Account balances today</legend><div class="row">'+
+   '<div class="field"><label for="moTx">Taxable (bank, brokerage)</label><input id="moTx" inputmode="decimal" value="'+n(bal.tx)+'"></div>'+
+   '<div class="field"><label for="moTd">Tax-deferred (401(k), IRA)</label><input id="moTd" inputmode="decimal" value="'+n(bal.td)+'"></div>'+
+   '<div class="field"><label for="moTf">Tax-free (Roth)</label><input id="moTf" inputmode="decimal" value="'+n(bal.tf)+'"></div></div>'+
+   '<p class="hint small">Saving these also updates the balances in your goal.</p></fieldset>'+
+  '<div class="field"><label for="moNote">Notes (optional)</label><textarea id="moNote" maxlength="1000">'+esc(rev&&rev.data.note||'')+'</textarea></div>'+
+  '<button class="cta" type="submit">Save my monthly review</button><p class="msg" id="moMsg" role="status"></p>'+
+ '</form></div></div>';
+ $('#moSel').addEventListener('change',function(){el.dataset.month=this.value;month(el)});
+ $('#fMo').addEventListener('submit',async function(e){e.preventDefault();
+  var m=$('#moMsg'), b={tx:Math.max(0,n($('#moTx').value)),td:Math.max(0,n($('#moTd').value)),tf:Math.max(0,n($('#moTf').value))};
+  var data={income:Math.max(0,n($('#moInc').value)),bal:b,note:$('#moNote').value.trim().slice(0,1000)};
+  say(m,'Saving…',true);
+  var r=await S.sb.from('monthly_reviews').upsert({household_id:S.home.household_id,month:mo,data:data},{onConflict:'household_id,month'}).select('id,month,data').single();
+  if(r.error) return say(m,'Your review could not be saved. Please try again.');
+  S.reviews=S.reviews.filter(function(x){return x.month!==mo});S.reviews.push(r.data);S.reviews.sort(function(a,b){return a.month<b.month?1:-1});
+  if(mo===S.reviews[0].month){ var gd=Object.assign({},S.goal,b); var g=await S.sb.from('goals').upsert({household_id:S.home.household_id,data:gd},{onConflict:'household_id'}); if(!g.error) S.goal=gd; }
+  month(el); say($('#moMsg'),'Saved. Your summary is above.',true);
+ });
+}
+
+// ---------- Expenses ----------
+function expenses(el){
+ var c=ctx(), mo=el.dataset.month||c.month;
+ var ex=S.expenses.filter(function(e){return e.month===mo}), tot=ex.reduce(function(s,e){return s+ +e.amount},0);
+ var by={};ex.forEach(function(e){by[e.category]=(by[e.category]||0)+ +e.amount});
+ var max=Math.max.apply(null,[1].concat(Object.keys(by).map(function(k){return by[k]})));
+ var rev=S.reviews.find(function(r){return r.month===mo}), income=rev?n(rev.data.income):0, left=income-tot;
+ var prevT=S.expenses.filter(function(e){return e.month===MB.addMonths(mo,-1)}).reduce(function(s,e){return s+ +e.amount},0);
+ var opts='';for(var k=0;k<12;k++){var m=MB.addMonths(c.month,-k);opts+='<option value="'+m+'"'+(m===mo?' selected':'')+'>'+monthName(m)+'</option>'}
+ el.innerHTML='<h1>Expenses</h1><p class="lede">See where the money goes and how much is left to save. Round numbers are fine.</p>'+
+ '<div class="field" style="max-width:280px"><label for="exSel">Month</label><select id="exSel">'+opts+'</select></div>'+
+ '<div class="grid two">'+
+ '<div class="panel"><h2>Add an expense</h2><form id="fEx" novalidate>'+
+  '<div class="field"><label for="exCat">Category</label><select id="exCat">'+CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select></div>'+
+  '<div class="field"><label for="exAmt">Amount</label><input id="exAmt" inputmode="decimal" placeholder="$0"></div>'+
+  '<div class="field"><label for="exNote">Note (optional)</label><input id="exNote" maxlength="120" placeholder="e.g. groceries, electric bill"></div>'+
+  '<button class="cta" type="submit">Add</button><p class="msg" id="exMsg" role="status"></p></form></div>'+
+ '<div class="panel"><h2>'+monthName(mo)+'</h2><div class="kpis" style="grid-template-columns:1fr 1fr">'+
+  '<div class="kpi"><b>'+money(tot)+'</b><span>spent'+(prevT?' ('+(tot>prevT?'up ':'down ')+money(Math.abs(tot-prevT))+' on last month)':'')+'</span></div>'+
+  '<div class="kpi"><b class="'+(income?(left>=c.monthTarget?'ok':'bad'):'')+'">'+(income?money(left):'?')+'</b><span>left to save</span></div></div>'+
+  (income?'<p class="small">Income '+money(income)+' − expenses '+money(tot)+'. Your saving target is '+money(c.monthTarget)+' a month'+(left>=c.monthTarget?', and this month covers it.':left>0?'; you\'re '+money(c.monthTarget-left)+' short of it.':'.')+'</p>':'<p class="small">Add your income in the <a href="#month">monthly review</a> to see what\'s left to save.</p>')+
+  (Object.keys(by).length?'<table><tbody>'+CATS.filter(function(c){return by[c[0]]}).sort(function(a,b){return by[b[0]]-by[a[0]]}).map(function(c){return '<tr><td style="width:40%">'+c[1]+'</td><td><div class="catbar" style="width:'+(by[c[0]]/max*100)+'%"></div></td><td class="n">'+money(by[c[0]])+'</td></tr>'}).join('')+'</tbody></table>':'')+
+ '</div>'+
+ '<div class="panel wide"><h2>All expenses this month</h2>'+(ex.length?'<table><thead><tr><th>Category</th><th>Note</th>'+(couple()?'<th>By</th>':'')+'<th class="n">Amount</th><th></th></tr></thead><tbody>'+
+  ex.slice().reverse().map(function(e){return '<tr><td>'+esc(CATNAME[e.category]||e.category)+'</td><td>'+esc(e.note||'')+'</td>'+(couple()?'<td>'+esc(nameOf(e.user_id))+'</td>':'')+'<td class="n">'+money(e.amount)+'</td><td class="n"><button type="button" class="link del" data-del="'+esc(e.id)+'">Delete</button></td></tr>'}).join('')+'</tbody></table>':'<p class="small">Nothing logged for this month yet.</p>')+'</div>'+
+ '</div>';
+ $('#exSel').addEventListener('change',function(){el.dataset.month=this.value;expenses(el)});
+ $('#fEx').addEventListener('submit',async function(e){e.preventDefault();
+  var m=$('#exMsg'),amt=n($('#exAmt').value); if(amt<=0) return say(m,'Please enter an amount.');
+  var r=await S.sb.from('expenses').insert({household_id:S.home.household_id,month:mo,category:$('#exCat').value,amount:amt,note:$('#exNote').value.trim().slice(0,120)||null}).select('id,user_id,month,category,amount,note').single();
+  if(r.error) return say(m,'That expense could not be saved. Please try again.');
+  S.expenses.push(r.data); var cat=$('#exCat').value; expenses(el); $('#exCat').value=cat; $('#exAmt').focus(); say($('#exMsg'),'Added '+money(amt)+'.',true);
+ });
+ $$('[data-del]',el).forEach(function(b){b.addEventListener('click',async function(){
+  var r=await S.sb.from('expenses').delete().eq('id',b.dataset.del); if(r.error) return;
+  S.expenses=S.expenses.filter(function(x){return x.id!==b.dataset.del}); expenses(el);
+ })});
+}
+
+// ---------- Debts ----------
+function debts(el){
+ var method=el.dataset.method||'avalanche', extra=el.dataset.extra!=null?+el.dataset.extra:100, target=+(el.dataset.target||24);
+ var open=S.debts.filter(function(d){return !d.paid_off}), done=S.debts.filter(function(d){return d.paid_off});
+ var res=MB.payoff(open,extra,method), base=MB.payoff(open,0,method), need=open.length?MB.paymentFor(open,target,method):0;
+ var order=res.debts.slice().sort(function(a,b){return (a.month||1e9)-(b.month||1e9)});
+ el.innerHTML='<h1>Debt payoff</h1><p class="lede">List your credit cards and loans. See the monthly amount that clears them and the order to pay them off.</p>'+
+ '<div class="grid two">'+
+ '<div class="panel wide"><h2>Your debts</h2>'+(open.length?'<table><thead><tr><th>Name</th><th class="n">Balance</th><th class="n">Rate</th><th class="n">Minimum</th><th></th></tr></thead><tbody>'+
+  open.map(function(d){return '<tr data-id="'+esc(d.id)+'"><td>'+esc(d.name)+'</td><td class="n">'+money(d.balance)+'</td><td class="n">'+(+d.apr).toFixed(1)+'%</td><td class="n">'+money(d.min_payment)+'</td><td class="n"><button type="button" class="link" data-edit>Edit</button> · <button type="button" class="link" data-paid>Paid off</button> · <button type="button" class="link del" data-rm>Delete</button></td></tr>'}).join('')+
+  '</tbody><tfoot><tr><th>Total</th><th class="n">'+money(res.start)+'</th><th></th><th class="n">'+money(open.reduce(function(s,d){return s+ +d.min_payment},0))+'</th><th></th></tr></tfoot></table>':'<p class="small">No debts listed. Add one below.</p>')+
+  (done.length?'<p class="small" style="margin-top:10px"><span class="ok">Paid off:</span> '+done.map(function(d){return esc(d.name)}).join(', ')+'</p>':'')+
+  '<form id="fDebt" novalidate style="margin-top:16px"><input type="hidden" id="dId"><div class="row">'+
+   '<div class="field"><label for="dName">Name</label><input id="dName" maxlength="60" placeholder="e.g. Visa card"></div>'+
+   '<div class="field"><label for="dBal">Balance</label><input id="dBal" inputmode="decimal" placeholder="$0"></div>'+
+   '<div class="field"><label for="dApr">Interest rate (APR %)</label><input id="dApr" inputmode="decimal" placeholder="e.g. 22.9"></div>'+
+   '<div class="field"><label for="dMin">Minimum payment</label><input id="dMin" inputmode="decimal" placeholder="$0"></div></div>'+
+   '<button class="cta" type="submit" id="dBtn">Add debt</button> <button class="ghost" type="button" id="dCancel" hidden>Cancel</button><p class="msg" id="dMsg" role="status"></p></form></div>'+
+ (open.length?
+ '<div class="panel"><h2>Your payoff plan</h2>'+
+  '<div class="seg" role="group" aria-label="Payoff order"><button type="button" data-m="avalanche" aria-pressed="'+(method==='avalanche')+'">Highest rate first</button><button type="button" data-m="snowball" aria-pressed="'+(method==='snowball')+'">Smallest balance first</button></div>'+
+  '<div class="field"><label for="dExtra">Extra each month on top of the minimums: <b id="dExtraV">'+money(extra)+'</b></label><input id="dExtra" type="range" min="0" max="2000" step="25" value="'+extra+'"></div>'+
+  (res.ok?'<p class="big b">'+monthsFromNow(res.months)+'</p><p>Pay <b>'+money(res.budget)+' a month</b> and you\'re debt-free in '+res.months+' months, paying '+money(res.interest)+' in interest.'+
+   (base.ok&&extra>0?' That\'s <span class="ok">'+(base.months-res.months)+' months sooner and '+money(base.interest-res.interest)+' less interest</span> than the minimums alone.':(!base.ok&&extra>0?' On the minimums alone it would never be paid off.':''))+'</p>'
+   :'<p class="bad">At this amount the interest grows faster than your payments. Move the slider up.</p>')+
+  '<p class="small">'+(method==='avalanche'?'Highest rate first saves the most interest.':'Smallest balance first gives you quick wins, which helps some people stick with it.')+'</p></div>'+
+ '<div class="panel"><h2>Order and dates</h2><ol>'+order.map(function(d){return '<li><b>'+esc(d.name)+'</b>: '+(d.month?'paid off '+monthsFromNow(d.month):'not paid off at this amount')+'</li>'}).join('')+'</ol>'+
+  '<div class="field" style="margin-top:14px"><label for="dTarget">Want to be debt-free in</label><select id="dTarget">'+[12,18,24,36,48,60].map(function(m){return '<option value="'+m+'"'+(m===target?' selected':'')+'>'+m+' months ('+monthsFromNow(m)+')</option>'}).join('')+'</select></div>'+
+  '<p>You\'d need to pay about <b>'+money(need)+' a month</b> in total.</p></div>':'')+
+ '</div>';
+ var f=$('#fDebt');
+ f.addEventListener('submit',async function(e){e.preventDefault();
+  var m=$('#dMsg'),row={name:$('#dName').value.trim().slice(0,60),balance:Math.max(0,n($('#dBal').value)),apr:Math.min(100,Math.max(0,n($('#dApr').value))),min_payment:Math.max(0,n($('#dMin').value))};
+  if(!row.name) return say(m,'Please give this debt a name.');
+  var id=$('#dId').value, r=id?await S.sb.from('debts').update(row).eq('id',id).select('id,name,balance,apr,min_payment,paid_off').single()
+   :await S.sb.from('debts').insert(Object.assign({household_id:S.home.household_id},row)).select('id,name,balance,apr,min_payment,paid_off').single();
+  if(r.error) return say(m,'That debt could not be saved. Please try again.');
+  if(id) S.debts=S.debts.map(function(d){return d.id===id?r.data:d}); else S.debts.push(r.data);
+  debts(el);
+ });
+ $('#dCancel').addEventListener('click',function(){debts(el)});
+ $$('tr[data-id]',el).forEach(function(tr){
+  var d=S.debts.find(function(x){return x.id===tr.dataset.id});
+  $('[data-edit]',tr).addEventListener('click',function(){$('#dId').value=d.id;$('#dName').value=d.name;$('#dBal').value=+d.balance;$('#dApr').value=+d.apr;$('#dMin').value=+d.min_payment;$('#dBtn').textContent='Save changes';$('#dCancel').hidden=false;$('#dName').focus()});
+  $('[data-paid]',tr).addEventListener('click',async function(){var r=await S.sb.from('debts').update({paid_off:true}).eq('id',d.id).select('id,name,balance,apr,min_payment,paid_off').single();if(!r.error){S.debts=S.debts.map(function(x){return x.id===d.id?r.data:x});debts(el)}});
+  $('[data-rm]',tr).addEventListener('click',async function(){var r=await S.sb.from('debts').delete().eq('id',d.id);if(!r.error){S.debts=S.debts.filter(function(x){return x.id!==d.id});debts(el)}});
+ });
+ $$('.seg button',el).forEach(function(b){b.addEventListener('click',function(){el.dataset.method=b.dataset.m;debts(el)})});
+ var sl=$('#dExtra'); if(sl){ sl.addEventListener('input',function(){$('#dExtraV').textContent=money(+sl.value)}); sl.addEventListener('change',function(){el.dataset.extra=sl.value;debts(el);$('#dExtra').focus()}); }
+ var tg=$('#dTarget'); if(tg) tg.addEventListener('change',function(){el.dataset.target=tg.value;debts(el)});
+}
+
+// ---------- Learn ----------
+function learn(el){
+ var c=ctx(), list=MB.lessonsFor(c), wk=MB.lessonOfWeek(c);
+ el.innerHTML='<h1>Learn</h1><p class="lede">Short lessons on why each number matters, worked out with your own numbers.</p><div class="grid">'+
+  list.map(function(l){return '<div class="panel'+(wk&&wk.id===l.id?' lesson':'')+'">'+(wk&&wk.id===l.id?'<p class="lab">This week\'s lesson</p>':'')+'<h3>'+esc(l.title)+'</h3><p style="margin:0">'+esc(l.text(c))+'</p></div>'}).join('')+
+ '</div><p class="small" style="margin-top:18px">Want to talk through your numbers? <a href="https://calendarcarmen.com/" target="_blank" rel="noopener">Book a call with Carmen</a>.</p>';
+}
+
+// ---------- Goal & household ----------
+function household(el){
+ var c=ctx(), owner=S.home.role==='owner', partner=S.members.find(function(m){return m.role==='partner'});
+ var me=S.members.find(function(m){return m.user_id===S.user.id})||{};
+ var surv=c.couple?MB.survivor(c.x):null;
+ el.innerHTML='<h1>Goal &amp; household</h1>'+
+ '<div class="grid two">'+
+ '<div class="panel"><h2>Your goal</h2><p>'+money(c.x.goal)+' a year from age '+c.g.retire+(c.couple?', for the two of you':'')+'. Saving '+money(c.x.add/12)+' a month. Balances '+money(c.g.savings)+'.</p><div class="btns"><a class="cta" href="#goal">Edit my goal</a></div></div>'+
+ '<div class="panel"><h2>'+(c.couple?'Couple mode':'Add your partner')+'</h2>'+
+  (partner?'<p>'+(partner.user_id?'<span class="ok">Joined:</span> ':'Invited, not joined yet: ')+esc(partner.display_name||partner.email)+'</p>'+(owner?'<p class="small">'+(partner.user_id?'':'They should check their email for a link to set a password, then log in. ')+'<button type="button" class="link del" id="rmPartner">Remove partner</button></p>':'')
+  :owner?(S.home.partner_seat?'<p>Your membership includes a partner seat. Invite your spouse or partner to share your goal, budget, debts and streak.</p><form id="fInv" novalidate><div class="field"><label for="invEmail">Their email</label><input id="invEmail" type="email" autocomplete="off"></div><button class="cta" type="submit">Send invite</button><p class="msg" id="invMsg" role="status"></p></form>'
+    :'<p>Plan together for +$20 a month: a second login, a joint goal and streak, and a survivor view.</p><p class="small">'+(BILLING_URL?'<a href="'+esc(BILLING_URL)+'" target="_blank" rel="noopener">Add the partner seat to my membership</a>':'To add the partner seat, contact Carmen and we\'ll add it to your membership.')+'</p>')
+  :'<p>You share this household with '+esc((S.members.find(function(m){return m.role==='owner'})||{}).email||'your partner')+'.</p>')+
+ '</div>'+
+ (surv?'<div class="panel wide"><h2>Survivor view</h2><p>Lifetime income (Social Security and pensions, today\'s dollars) at full retirement:</p><table><tbody>'+
+   '<tr><td>Both of you</td><td class="n"><b>'+money(surv.both)+'</b> a year</td></tr>'+
+   '<tr><td>If '+esc(me.role==='owner'?'you pass':'your partner passes')+' first</td><td class="n">'+money(surv.if1)+' a year</td></tr>'+
+   '<tr><td>If '+esc(me.role==='owner'?'your partner passes':'you pass')+' first</td><td class="n">'+money(surv.if2)+' a year</td></tr></tbody></table>'+
+   '<p style="margin-top:12px">The survivor keeps the larger Social Security check, so about <b>'+money(surv.ssLost)+'</b> a year of Social Security stops. If the survivor needs '+c.x.survGoal+'% of today\'s goal ('+money(surv.goalSurv)+'), lifetime income covers '+pct(Math.min(1,surv.worst/surv.goalSurv))+' of it in the harder case; savings would need to cover the rest.</p>'+
+   '<p class="small">Assumes pensions pay '+c.x.penSurv+'% to a survivor. Change these in your goal.</p></div>':'')+
+ '<div class="panel"><h2>Your name</h2><form id="fName" novalidate><div class="field"><label for="dn">Shown to your partner</label><input id="dn" maxlength="40" value="'+esc(me.display_name||'')+'"></div><button class="ghost" type="submit">Save</button><p class="msg" id="dnMsg" role="status"></p></form></div>'+
+ '<div class="panel"><h2>Reminders and billing</h2><p><button type="button" class="link" id="ics2">Add a weekly check-in reminder to my calendar</button></p>'+
+  '<p class="small">'+(BILLING_URL?'<a href="'+esc(BILLING_URL)+'" target="_blank" rel="noopener">Manage or cancel my membership</a>':'To change or cancel your membership, reply to your Stripe receipt email or contact Carmen.')+'</p></div>'+
+ '</div>';
+ $('#ics2').addEventListener('click',downloadIcs);
+ $('#fName').addEventListener('submit',async function(e){e.preventDefault();var r=await S.sb.from('household_members').update({display_name:$('#dn').value.trim().slice(0,40)||null}).eq('id',me.id).select('id,user_id,email,role,display_name').single();if(r.error)return say($('#dnMsg'),'Could not save. Please try again.');S.members=S.members.map(function(m){return m.id===me.id?r.data:m});say($('#dnMsg'),'Saved.',true)});
+ var inv=$('#fInv'); if(inv) inv.addEventListener('submit',async function(e){e.preventDefault();
+  var m=$('#invMsg'),email=$('#invEmail').value.trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(m,'Please enter a valid email.');
+  say(m,'Sending…',true);
+  var tok=(await S.sb.auth.getSession()).data.session.access_token;
+  var r=await fetch('/api/invite-partner',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({email:email})}).catch(function(){return null});
+  var j=r?await r.json().catch(function(){return {}}):{};
+  if(!r||!r.ok) return say(m,{has_partner:'You already have a partner invited.',no_partner_seat:'Your membership doesn\'t include a partner seat yet.',self:'Please enter your partner\'s email, not your own.',email:'Please enter a valid email.'}[j.error]||'The invite could not be sent. Please try again.');
+  await loadAll(); household(el);
+ });
+ var rm=$('#rmPartner'); if(rm) rm.addEventListener('click',async function(){
+  var r=await S.sb.from('household_members').delete().eq('id',partner.id); if(r.error) return;
+  await S.sb.from('households').update({mode:'personal'}).eq('id',S.home.household_id);
+  await loadAll(); household(el);
+ });
+}
+
+function goalForm(el){
+ var first=!S.goal, x=MB.inputs(S.goal||{}), canCouple=S.home.partner_seat||S.mode==='couple', isC=couple()&&canCouple;
+ var f=function(id,label,val,hint,attrs){return '<div class="field"><label for="g_'+id+'">'+label+'</label><input id="g_'+id+'" data-k="'+id+'" inputmode="decimal" value="'+val+'" '+(attrs||'')+'>'+(hint?'<p class="hint">'+hint+'</p>':'')+'</div>'};
+ var claim=function(id,val){return '<div class="field"><label for="g_'+id+'">Claim Social Security at</label><select id="g_'+id+'" data-k="'+id+'">'+[62,63,64,65,66,67,68,69,70].map(function(a){return '<option'+(a===val?' selected':'')+'>'+a+'</option>'}).join('')+'</select></div>'};
+ el.innerHTML='<h1>'+(first?'Set your retirement goal':'Edit your goal')+'</h1><p class="lede">'+(first?'Start here. It takes about five minutes, and you can change anything later.':'Change any number and save. Your dashboard updates straight away.')+'</p>'+
+ '<div class="panel"><form id="fGoal" novalidate>'+
+  (S.home.role==='owner'?'<div class="seg" role="group" aria-label="Plan for"><button type="button" data-mode="personal" aria-pressed="'+!isC+'">Just me</button><button type="button" data-mode="couple" aria-pressed="'+isC+'"'+(canCouple?'':' disabled title="Needs the partner seat"')+'>Me and my partner</button></div>'+(canCouple?'':'<p class="small" style="margin-top:-6px">Couple mode needs the +$20 partner seat.</p>'):'')+
+  '<div id="impBox" hidden class="field" style="max-width:420px"><label for="imp">Fill in from a saved Income Gap Check report</label><select id="imp"><option value="">Choose a report…</option></select></div>'+
+  '<fieldset><legend>'+(isC?'You':'About you')+'</legend><div class="row">'+f('age','Your age',x.age)+f('ret','Retire at age',x.ret)+f('life','Plan to age',x.life,'Planning past average life expectancy is safer.')+'</div></fieldset>'+
+  (isC?'<fieldset><legend>Your partner</legend><div class="row">'+f('p2age','Partner\'s age',x.p2age)+f('p2ss','Partner\'s Social Security at 67 (per month)',x.p2ss,'From their statement at ssa.gov.')+claim('p2claim',x.p2claim)+f('p2pen','Partner\'s pension (per year)',x.p2pen)+'</div></fieldset>':'')+
+  '<fieldset><legend>Income goal</legend><div class="row">'+f('goal','Yearly income you want in retirement'+(isC?' (both of you)':''),x.goal,'In today\'s dollars, before tax.')+f('ss','Your Social Security at 67 (per month)',x.ss,'From your statement at ssa.gov.')+claim('claim',x.claim)+f('pen','Your pension (per year)',x.pen)+f('penAge','Pension starts at age',x.penAge)+'</div></fieldset>'+
+  '<fieldset><legend>Savings today</legend><div class="row">'+f('tx','Taxable (bank, brokerage)',x.tx)+f('td','Tax-deferred (401(k), traditional IRA)',x.td)+f('tf','Tax-free (Roth)',x.tf)+
+   '<div class="field"><label for="g_mon">Monthly saving target</label><input id="g_mon" inputmode="decimal" value="'+Math.round(x.add/12)+'"><p class="hint">What you plan to save each month. Your weekly check-ins track against it.</p></div></div></fieldset>'+
+  '<details class="adv"><summary>Assumptions (growth, inflation, tax'+(isC?', survivor':'')+')</summary><div class="row">'+f('r1','Growth before retirement (% a year)',x.r1)+f('r2','Growth in retirement (% a year)',x.r2)+f('inf','Inflation (% a year)',x.inf)+f('tax','Tax on tax-deferred withdrawals (%)',x.tax)+
+   (isC?f('survGoal','Survivor needs (% of the goal)',x.survGoal)+f('penSurv','Pension paid to a survivor (%)',x.penSurv):'')+'</div></details>'+
+  '<button class="cta" type="submit">'+(first?'Save my goal and open my dashboard':'Save my goal')+'</button> '+(first?'':'<a class="ghost" href="#household">Cancel</a>')+'<p class="msg" id="gMsg" role="status"></p>'+
+ '</form></div>';
+ $$('[data-mode]',el).forEach(function(b){b.addEventListener('click',async function(){
+  if(b.disabled) return; S._draft=read(); S.mode=b.dataset.mode;
+  await S.sb.from('households').update({mode:S.mode}).eq('id',S.home.household_id);
+  goalForm(el); fill(S._draft);
+ })});
+ function read(){var o=Object.assign({},S.goal||{});$$('[data-k]',el).forEach(function(i){o[i.dataset.k]=n(i.value)});o.add=Math.max(0,n($('#g_mon').value))*12;return o}
+ function fill(d){$$('[data-k]',el).forEach(function(i){if(d[i.dataset.k]!=null)i.value=d[i.dataset.k]});if(d.add!=null)$('#g_mon').value=Math.round(d.add/12)}
+ S.sb.from('saved_reports').select('id,name,inputs').order('updated_at',{ascending:false}).limit(20).then(function(r){
+  if(r.error||!r.data||!r.data.length) return; S.reports=r.data; var s=$('#imp',el); if(!s) return;
+  s.innerHTML+=r.data.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join(''); $('#impBox',el).hidden=false;
+  s.addEventListener('change',function(){var rep=S.reports.find(function(x){return x.id===s.value}); if(!rep) return; var d={};Object.keys(rep.inputs||{}).forEach(function(k){var v=parseFloat(rep.inputs[k]);if(isFinite(v))d[k]=v});fill(d);say($('#gMsg'),'Filled in from "'+rep.name+'". Check the numbers, then save.',true)});
+ });
+ $('#fGoal').addEventListener('submit',async function(e){e.preventDefault();
+  var m=$('#gMsg'),d=read(); if(!(d.goal>0)) return say(m,'Please enter your yearly income goal.');
+  if(d.ret<d.age) return say(m,'Retirement age should be your age or later.');
+  delete d.undefined; var clean={};Object.keys(MB.DEFAULTS).forEach(function(k){if(d[k]!=null)clean[k]=d[k]});
+  say(m,'Saving…',true);
+  var r=await S.sb.from('goals').upsert({household_id:S.home.household_id,data:clean},{onConflict:'household_id'});
+  if(r.error) return say(m,'Your goal could not be saved. Please try again.');
+  S.goal=clean; S._draft=null; go('home');
+ });
+}
+})();
+</script>
+</body>
+</html>

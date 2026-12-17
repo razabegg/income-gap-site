@@ -84,6 +84,7 @@ main{background:linear-gradient(180deg,#eef4ff 0%,#fff 100%);min-height:70vh}
   </a>
   <nav class="topnav">
    <a class="login" href="my-report-0f25d61b61.html">Calculator</a>
+   <a class="cta up mlink" href="membership.html">Upgrade</a>
    <button type="button" class="out logout">Log out</button>
   </nav>
  </div>
@@ -125,6 +126,7 @@ main{background:linear-gradient(180deg,#eef4ff 0%,#fff 100%);min-height:70vh}
   var user=(await sb.auth.getSession()).data.session.user;
   $('who').textContent=user.email||'';
   document.querySelectorAll('.logout').forEach(function(b){b.addEventListener('click',function(){IG.logOut(sb)})});
+  IG.membership(sb).then(function(m){ if(m.member) document.querySelectorAll('.mlink').forEach(function(a){a.href=IG.DASHBOARD;a.textContent='My dashboard';}); });
   var rows=[];
 
   function card(r){
