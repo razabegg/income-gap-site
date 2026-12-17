@@ -234,9 +234,21 @@
     return (work ? 'https://outlook.office.com' : 'https://outlook.live.com') + '/calendar/0/deeplink/compose?' + q.toString();
   }
 
+  // Event body for the Google Calendar API (events.insert): a weekly repeating check-in
+  // with a popup reminder, in the member's own time zone.
+  function googleEvent(url, day, time) {
+    var s = firstReminder(day, time), e = new Date(s.getTime() + 10 * 60000), tz = 'UTC';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (x) {}
+    var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':00'; };
+    return { summary: TITLE, description: details(url), source: { title: 'Retire Rich dashboard', url: url },
+      start: { dateTime: iso(s), timeZone: tz }, end: { dateTime: iso(e), timeZone: tz },
+      recurrence: ['RRULE:FREQ=WEEKLY;BYDAY=' + DAYS[s.getDay()]],
+      reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 0 }] } };
+  }
+
   var api = { DEFAULTS: DEFAULTS, inputs: inputs, gap: gap, survivor: survivor, ssFactor: ssFactor,
     ymd: ymd, parse: parse, weekStart: weekStart, monthStart: monthStart, addWeeks: addWeeks, addMonths: addMonths,
     streak: streak, nextMilestone: nextMilestone, MILESTONES: MILESTONES, payoff: payoff, paymentFor: paymentFor,
-    LESSONS: LESSONS, lessonsFor: lessonsFor, lessonOfWeek: lessonOfWeek, tipOfWeek: tipOfWeek, actions: actions, reminderIcs: reminderIcs, googleReminderUrl: googleReminderUrl, outlookReminderUrl: outlookReminderUrl, firstReminder: firstReminder };
+    LESSONS: LESSONS, lessonsFor: lessonsFor, lessonOfWeek: lessonOfWeek, tipOfWeek: tipOfWeek, actions: actions, reminderIcs: reminderIcs, googleReminderUrl: googleReminderUrl, outlookReminderUrl: outlookReminderUrl, firstReminder: firstReminder, googleEvent: googleEvent };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.MB = api;
 })(this);

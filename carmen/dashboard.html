@@ -267,14 +267,41 @@ function reminderPanel(){
   '<div class="row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">'+
    '<div class="field"><label for="rDay">Day</label><select id="rDay">'+DAYNAMES.map(function(d,i){return '<option value="'+i+'"'+(i===+p.day?' selected':'')+'>'+d+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><label for="rTime">Time</label><select id="rTime">'+times+'</select></div></div>'+
-  '<div class="btns" style="margin-top:4px"><a class="ghost" id="rGoogle" target="_blank" rel="noopener">Google Calendar</a><a class="ghost" id="rOutlook" target="_blank" rel="noopener">Outlook.com</a><a class="ghost" id="rO365" target="_blank" rel="noopener">Microsoft 365 (work)</a><button type="button" class="ghost" id="rIcs">Apple or other calendar</button></div>'+
-  '<p class="small" style="margin-top:10px">Google Calendar and the Apple/other download repeat weekly on their own. In Outlook, set <b>Repeat: weekly</b> before you save.</p></div>';
+  '<div class="btns" style="margin-top:4px"><button type="button" class="cta" id="rGConnect">Connect Google Calendar</button></div><p class="msg" id="rGMsg" role="status"></p>'+
+  '<p class="small" style="margin:14px 0 0">Use another calendar?</p>'+
+  '<div class="btns" style="margin-top:6px"><a class="ghost" id="rGoogle" target="_blank" rel="noopener" hidden>Google Calendar</a><a class="ghost" id="rOutlook" target="_blank" rel="noopener">Outlook.com</a><a class="ghost" id="rO365" target="_blank" rel="noopener">Microsoft 365 (work)</a><button type="button" class="ghost" id="rIcs">Apple or other calendar</button></div>'+
+  '<p class="small" style="margin-top:10px">The Apple or other calendar download repeats weekly on its own. In Outlook, set <b>Repeat: weekly</b> before you save.</p></div>';
+}
+// Google Calendar connection: the member signs in with Google (calendar.events scope, asked
+// only when they click) and the weekly check-in is created in their main calendar.
+// Needs GOOGLE_CLIENT_ID in Vercel; without it the button falls back to Google's add-event page.
+var gcfg=null;
+function googleConfig(){ return gcfg||(gcfg=fetch('/api/config').then(function(r){return r.json()}).then(function(c){return c.googleClientId||''}).catch(function(){gcfg=null;return ''})); }
+function loadGis(){ return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)}); }
+async function connectGoogle(url,day,time){
+ var m=$('#rGMsg'), id=await googleConfig();
+ if(!id){ window.open(MB.googleReminderUrl(url,day,time),'_blank','noopener'); return; }
+ say(m,'Opening Google sign-in…',true);
+ try{ await loadGis(); }catch(e){ return say(m,'Google sign-in could not load. Check your connection or use the links below.'); }
+ google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/calendar.events',login_hint:S.user&&S.user.email||undefined,
+  callback:async function(t){
+   if(!t||t.error||!google.accounts.oauth2.hasGrantedAnyScope(t,'https://www.googleapis.com/auth/calendar.events')) return say(m,'Google Calendar wasn\'t connected. Try again, or use one of the links below.');
+   say(m,'Adding your weekly check-in…',true);
+   var r=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events',{method:'POST',headers:{Authorization:'Bearer '+t.access_token,'Content-Type':'application/json'},body:JSON.stringify(MB.googleEvent(url,day,time))}).catch(function(){return null});
+   var ev=r&&r.ok?await r.json():null;
+   try{google.accounts.oauth2.revoke(t.access_token,function(){})}catch(e){}
+   if(!ev) return say(m,'The event could not be added. Please try again.');
+   m.className='msg ok'; m.innerHTML='Added to your Google Calendar: every '+DAYNAMES[day]+' at '+esc($('#rTime').selectedOptions[0].textContent)+'. <a href="'+esc(ev.htmlLink)+'" target="_blank" rel="noopener">Open it in Google Calendar</a>';
+  },
+  error_callback:function(){ say(m,'Google sign-in was closed. Try again, or use one of the links below.'); }
+ }).requestAccessToken();
 }
 function wireReminder(){
  var url=location.origin+location.pathname+'#checkin';
  function upd(){var d=+$('#rDay').value,t=$('#rTime').value;try{localStorage.setItem('rrReminder',JSON.stringify({day:d,time:t}))}catch(e){}
   $('#rGoogle').href=MB.googleReminderUrl(url,d,t);$('#rOutlook').href=MB.outlookReminderUrl(url,d,t,false);$('#rO365').href=MB.outlookReminderUrl(url,d,t,true);}
  $('#rDay').addEventListener('change',upd);$('#rTime').addEventListener('change',upd);upd();
+ $('#rGConnect').addEventListener('click',function(){connectGoogle(url,+$('#rDay').value,$('#rTime').value)});
  $('#rIcs').addEventListener('click',function(){
   var blob=new Blob([MB.reminderIcs(url,+$('#rDay').value,$('#rTime').value)],{type:'text/calendar'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='retire-rich-weekly-checkin.ics';document.body.appendChild(a);a.click();
